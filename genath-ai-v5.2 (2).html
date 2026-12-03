@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>genath.ai 5.2 — Local AI workspace</title>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#090d18; --panel:#101625; --panel-2:#151d30; --panel-3:#1b2740;
+  --ink:#f5f7ff; --muted:#8994ac; --line:#26324b; --line-strong:#344362;
+  --accent:#8b7cff; --accent-2:#5de4c1; --accent-ink:#0c1020;
+  --tint:rgba(139,124,255,.13); --tint-2:rgba(93,228,193,.10);
+  --err:#ff847c; --code-bg:#0a0f1a; --code-ink:#e7edff; --code-bar:#121a2a;
+  --shadow:0 28px 80px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 15% 0%,#17213e 0,#090d18 38%,#070a12 100%);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;min-height:100dvh}
+button,input{font:inherit} button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.app{width:100%;max-width:1240px;height:100dvh;display:flex;flex-direction:column;background:rgba(10,14,25,.82);border:1px solid rgba(255,255,255,.07);box-shadow:var(--shadow);backdrop-filter:blur(20px);overflow:hidden}
+.session-sidebar{position:absolute;left:0;top:0;bottom:0;width:236px;padding:18px 14px;background:rgba(8,12,22,.72);border-right:1px solid var(--line);z-index:2;display:flex;flex-direction:column;gap:15px}.sidebar-head{display:flex;align-items:center;justify-content:space-between;padding:2px 3px}.sidebar-title{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.12em;text-transform:uppercase}.sidebar-new{width:100%;padding:10px 12px;border:1px solid rgba(139,124,255,.45);border-radius:11px;background:linear-gradient(135deg,rgba(139,124,255,.2),rgba(93,228,193,.08));color:var(--ink);font-size:12px;font-weight:700;text-align:left}.sidebar-new:hover{border-color:var(--accent);background:var(--tint)}.sidebar-note{margin-top:auto;padding:11px 10px;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:11px;line-height:1.45;background:rgba(255,255,255,.025)}.sidebar-note b{display:block;color:var(--accent-2);font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}.sidebar-sessions{overflow:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}.sidebar-sessions .session-item{display:block;position:relative;padding:10px 28px 10px 11px;text-align:left}.sidebar-sessions .session-item .stitle{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.sidebar-sessions .session-item .smeta{display:block;margin-top:3px;font-size:10px}.sidebar-sessions .session-item .sdel{position:absolute;right:5px;top:8px}.app{position:relative}.app>header,.app>.toolbar,.app>#flow,.app>.composer{margin-left:236px}header{display:flex;align-items:center;gap:14px;padding:17px 24px 15px;border-bottom:1px solid var(--line);background:rgba(16,22,37,.78)}
+.brand{display:flex;align-items:center;gap:11px}.brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#5cafff);display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px;box-shadow:0 8px 22px rgba(139,124,255,.3)}
+header h1{margin:0;font-size:19px;letter-spacing:-.03em;font-weight:800}.brand-copy{display:flex;flex-direction:column;line-height:1.1}.brand-copy small{margin-top:4px;color:var(--muted);font-size:11px;letter-spacing:.04em}.ver{color:var(--muted);font-size:11px;border:1px solid var(--line-strong);border-radius:999px;padding:3px 7px;margin-left:2px}
+.hbtns{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.ghost{background:rgba(255,255,255,.035);color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12px;transition:.18s ease}.ghost:hover{color:var(--ink);background:var(--tint);border-color:var(--line-strong);transform:translateY(-1px)}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 24px;border-bottom:1px solid rgba(38,50,75,.7);background:rgba(12,17,30,.68)}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel-2);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12px;transition:.18s ease}.pill:hover,.pill[aria-pressed=true]{color:var(--ink);background:var(--tint);border-color:rgba(139,124,255,.62)}.pill i{width:7px;height:7px;border-radius:50%;border:2px solid var(--muted)}.pill.model i{background:var(--accent);border-color:var(--accent)}.pill[aria-pressed=true] i{background:var(--accent-2);border-color:var(--accent-2)}
+#flow{flex:1;overflow-y:auto;padding:36px clamp(22px,6vw,86px) 24px;scroll-behavior:smooth}.empty{max-width:760px;margin:5vh auto 0;text-align:center;color:var(--muted)}.empty::before{content:'✦';display:grid;place-items:center;width:58px;height:58px;margin:0 auto 20px;border:1px solid rgba(139,124,255,.35);border-radius:19px;background:linear-gradient(145deg,rgba(139,124,255,.22),rgba(93,228,193,.1));color:var(--accent-2);font-size:27px;box-shadow:0 15px 40px rgba(67,57,170,.2)}.empty-title{font-size:clamp(26px,4vw,42px);font-weight:800;line-height:1.1;letter-spacing:-.055em;color:var(--ink);margin-bottom:13px}.empty-desc{font-size:15px;max-width:620px;margin:0 auto;line-height:1.7}.empty-desc b{color:#d9d5ff}.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:24px}.chip{background:rgba(255,255,255,.035);color:#b9c2d7;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:13px;transition:.18s ease}.chip:hover{color:var(--ink);background:var(--tint);border-color:var(--accent);transform:translateY(-2px)}
+.node{position:relative;max-width:820px;margin:0 auto 25px;padding:17px 21px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(21,29,48,.86),rgba(13,18,31,.86));box-shadow:0 12px 30px rgba(0,0,0,.12);animation:in .22s ease-out}.node::before,.node::after{display:none}.q-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.q{color:#b2bdd3;font-size:12px}.q::before{content:'YOU';color:var(--accent-2);font-size:10px;font-weight:800;letter-spacing:.1em;margin-right:7px}.a{color:var(--ink);font-size:30px;font-weight:800;line-height:1.2;letter-spacing:-.035em;word-break:break-word}.node.bad .a{font-size:15px;font-weight:500;color:var(--err);letter-spacing:0}.steps{display:none;margin-top:13px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.14);font-size:13px;color:var(--muted)}.show-steps .steps{display:block}.steps ol{margin:2px 0 0;padding-left:20px}.steps li{font-variant-numeric:tabular-nums}.tag{display:inline-block;padding:3px 7px;border:1px solid var(--line-strong);border-radius:6px;font-size:10px;color:var(--muted)}.a.wait{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}.emo{font-size:22px}.big-emoji{font-size:38px}.rt{color:var(--ink);font-size:20px;font-weight:800}.rd{color:var(--muted);font-size:13px;margin-bottom:6px}.para{margin:0;font-size:15px;line-height:1.7;max-width:70ch}
+.ai-msg{max-width:70ch;font-size:15px;line-height:1.7;color:#dbe2f2}.ai-msg p{margin:0 0 11px}.ai-msg p:last-child{margin-bottom:0}.ai-msg h4{margin:14px 0 7px;font-size:15px;color:var(--ink)}.ai-msg ul,.ai-msg ol{margin:7px 0 13px;padding-left:22px}.ai-msg li{margin:4px 0}.ai-msg strong{color:#fff}.ai-msg code.inl{background:var(--tint);color:#c9c1ff;padding:2px 6px;border-radius:5px;font-family:ui-monospace,monospace;font-size:13px}.ai-callout{margin:12px 0;padding:11px 14px;border-left:3px solid var(--accent-2);background:var(--tint-2);border-radius:0 11px 11px 0;font-size:14px}.ai-actions{display:flex;align-items:center;gap:8px;margin-top:13px;flex-wrap:wrap}.copy-msg-btn{display:inline-flex;align-items:center;gap:5px;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:12px}.copy-msg-btn:hover{color:var(--ink);border-color:var(--accent);background:var(--tint)}.copy-msg-btn.copied{color:var(--accent-2);border-color:var(--accent-2)}.followup-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.fchip{background:transparent;color:#bdb6ff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px}.fchip:hover{background:var(--tint);border-color:var(--accent)}
+.code-wrap{margin:12px 0;border-radius:13px;overflow:hidden;border:1px solid var(--line);background:var(--code-bg);box-shadow:0 8px 24px rgba(0,0,0,.18)}.code-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--code-bar);border-bottom:1px solid rgba(255,255,255,.08);font-size:11px;color:#94a3c2;font-family:ui-monospace,monospace}.code-copy{background:rgba(255,255,255,.07);color:#d8def0;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:4px 9px;font-size:11px}.code-copy:hover,.code-copy.copied{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.code-wrap pre{margin:0;padding:14px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.55;tab-size:2}.src{margin-top:8px;font-size:12px;color:var(--muted)}.src a{color:var(--accent-2)}
+.composer{position:relative;padding:14px clamp(16px,5vw,72px) 19px;border-top:1px solid var(--line);background:linear-gradient(180deg,rgba(16,22,37,.9),rgba(11,16,28,.98))}.composer::before{content:'';position:absolute;top:-1px;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.45}.row{display:flex;gap:9px;align-items:center;max-width:900px;margin:auto}.picker-wrap{position:relative;display:flex;align-items:center}.arrow-btn{width:45px;height:50px;border-radius:13px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted);font-size:17px;transition:.18s}.arrow-btn:hover,.arrow-btn[aria-expanded=true]{color:var(--ink);background:var(--tint);border-color:var(--accent)}.arrow-btn[aria-expanded=true]{transform:rotate(180deg)}input{flex:1;min-width:0;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:13px;padding:13px 16px;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}input::placeholder{color:#68758f}#go{height:50px;min-width:88px;border:0;border-radius:13px;background:linear-gradient(135deg,var(--accent),#a276ff);color:#fff;font-weight:800;box-shadow:0 8px 20px rgba(109,88,229,.25);transition:.18s}#go:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.model-panel{position:absolute;bottom:78px;left:max(16px,5vw);right:max(16px,5vw);max-width:900px;margin:auto;background:rgba(19,27,45,.98);border:1px solid var(--line-strong);border-radius:17px;padding:15px;box-shadow:0 18px 50px rgba(0,0,0,.35);z-index:40;display:none}.model-panel.open{display:block;animation:in .15s ease-out}.model-panel h4{margin:0 0 8px;font-size:10px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.1em}.speed-row{display:flex;gap:8px;margin-bottom:14px}.speed-btn{flex:1;padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--muted);font-size:12px;font-weight:700}.speed-btn small{display:block;font-weight:400;color:var(--muted);font-size:10px;margin-top:2px}.speed-btn[aria-pressed=true]{border-color:var(--accent);background:var(--tint);color:var(--ink)}.model-list{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.model-opt{display:flex;flex-direction:column;gap:4px;padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink);text-align:left}.model-opt[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}.model-opt .mname{font-weight:700;font-size:13px}.model-opt .mtag{font-size:10px;color:var(--muted);border:0;padding:0}
+.session-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}.session-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);cursor:pointer;text-align:left;width:100%;color:var(--ink)}.session-item:hover,.session-item[aria-current=true]{border-color:var(--accent);background:var(--tint)}.session-item .stitle{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.session-item .smeta{font-size:11px;color:var(--muted);white-space:nowrap}.session-item .sdel{background:none;border:0;color:var(--muted);font-size:16px;padding:2px 6px;border-radius:6px}.session-item .sdel:hover{color:var(--err);background:rgba(255,132,124,.1)}
+.overlay{position:fixed;inset:0;background:rgba(3,5,12,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;backdrop-filter:blur(8px)}.overlay[hidden]{display:none}.sheet{background:var(--panel);border:1px solid var(--line-strong);border-radius:18px;max-width:500px;width:100%;max-height:84vh;overflow:auto;padding:20px 22px;box-shadow:var(--shadow)}.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.sheet h2{margin:0;font-size:20px}.sheet h3{margin:18px 0 5px;font-size:15px}.sheet h3 small{color:var(--muted);font-weight:400}.sheet ul{margin:0;padding-left:20px}.sheet li{margin:4px 0;color:#c4cde0;font-size:13px}.sheet p{margin:0 0 13px;color:var(--muted);font-size:13px}.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.theme{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:left;font-size:13px}.theme[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}.theme span{display:block;margin-top:6px;font-weight:600}.prev{background:var(--pbg);border:1px solid var(--pline);border-radius:8px;padding:8px;height:72px;position:relative;overflow:hidden}.prev .pd{position:absolute;left:8px;top:11px;width:8px;height:8px;border-radius:50%;border:2px solid var(--pa);background:var(--ppanel)}.prev .pn{margin-left:18px;font-weight:700;font-size:17px;line-height:1;color:var(--ps)}.prev .pq{margin:5px 0 0 18px;height:4px;width:45%;border-radius:2px;background:var(--pm)}.prev .pb{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:4px}.prev .pb i{flex:1;height:9px;border-radius:3px;background:var(--ppanel);border:1px solid var(--pline)}.prev .pb b{width:24px;height:9px;border-radius:3px;background:var(--pa)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media (max-width:760px){.session-sidebar{display:none}.app>header,.app>.toolbar,.app>#flow,.app>.composer{margin-left:0}header{padding:13px 15px}.hbtns{width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}.toolbar{padding:11px 15px}.toolbar .pill{font-size:11px;padding:6px 10px}#flow{padding:25px 14px 18px}.node{padding:15px 16px;border-radius:15px}.a{font-size:25px}.composer{padding:12px 13px 15px}.row{gap:7px}.arrow-btn{width:40px;height:47px}#go{min-width:68px;height:47px}.model-list{grid-template-columns:repeat(2,1fr)}.model-panel{left:13px;right:13px}.empty{margin-top:6vh}.empty-title{font-size:30px}}
+@media (max-width:430px){.brand-copy small{display:none}.ver{display:none}.hbtns .ghost{padding:7px 9px}.hbtns .ghost:nth-child(n+5){display:none}.empty-title{font-size:27px}.empty-desc{font-size:14px}.q{font-size:11px}}
+
+/* genath.ai v5.2 — darker Manus-inspired conversation surface */
+:root{--bg:#07090e;--panel:#0d111a;--panel-2:#111722;--panel-3:#171e2d;--ink:#ffffff;--muted:#8d98aa;--line:#202938;--line-strong:#344056;--accent:#b7a7ff;--accent-2:#70e6c5;--accent-ink:#0a0b10;--tint:rgba(183,167,255,.13);--tint-2:rgba(112,230,197,.10);--code-bg:#07090d;--code-bar:#0c1119}
+body{background:radial-gradient(circle at 15% 0%,#151928 0,#07090e 42%,#040507 100%)}
+.app{background:rgba(8,10,15,.92)}
+header{background:rgba(9,12,18,.92);padding-top:14px;padding-bottom:14px}
+.brand-mark{background:linear-gradient(135deg,#b6a5ff,#65e3c3);color:#090b11}
+.model-chip{display:inline-flex;align-items:center;gap:8px;margin-left:5px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:#0b0e15;color:#fff;font-size:12px}.model-chip .model-dot{width:7px;height:7px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 10px var(--accent-2)}.model-chip strong{font-weight:750}.model-chip span:last-child{color:var(--muted);font-size:11px}
+.session-sidebar{background:#06080d;border-right-color:#171e2b}.sidebar-new{background:#10151f;border-color:#2a3548}.sidebar-new:hover{background:#171d2b}.sidebar-note{background:#0b0e15}
+.toolbar{background:#090c12;border-bottom-color:#181e2a}.toolbar .pill{background:#0d1119}
+.node{background:transparent;border:0;box-shadow:none;padding:0 0 22px;max-width:820px}.q-row{background:#05070b;border:1px solid #151b27;border-radius:13px;padding:10px 13px;margin-bottom:9px}.q{color:#dfe5ef;font-size:12px}.q::before{color:var(--accent-2)}.tag{background:#0d1119;border-color:#242d3e}.body{background:#111722;border:1px solid #202a3b;border-radius:16px;padding:16px 18px;color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.18)}.ai-msg{color:#fff}.ai-msg strong,.ai-msg h4{color:#fff}.para{color:#fff}.a,.rt{color:#fff}.rd{color:#aeb8c9}.steps{background:#090d14;border-color:#202a3b}.a.wait{color:#aeb8c9}
+.empty-title{color:#fff}.empty-desc{color:#99a5b8}.chip{background:#0c1017;color:#d2d9e6;border-color:#202938}
+.composer{background:linear-gradient(180deg,#0d1119,#07090e);border-top-color:#1d2533}.composer::before{background:linear-gradient(90deg,transparent,#a99bff,transparent)}input{background:#05070b;border-color:#222b3b;color:#fff}input::placeholder{color:#7e899c}#go{background:linear-gradient(135deg,#a99aff,#66dcbf);color:#090b11}
+.model-panel{background:#0d1119;border-color:#2a3447}.speed-btn{background:#111722}
+.ai-callout{background:#0b1718}.copy-msg-btn,.fchip{color:#c7bbff}
+@media (max-width:760px){.model-chip{order:3;margin-left:0}.brand{min-width:0}.brand-copy h1{font-size:17px}}
+
+
+/* genath.ai v5.2 — network-aware research and live availability */
+.network-pill{transition:.2s ease}.network-pill.online i{background:var(--accent-2);border-color:var(--accent-2);box-shadow:0 0 9px rgba(112,230,197,.55)}.network-pill.offline i{background:var(--err);border-color:var(--err)}.researching{color:var(--accent-2)!important}.research-badge{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:4px 9px;border:1px solid rgba(112,230,197,.3);border-radius:999px;color:var(--accent-2);font-size:10px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;background:rgba(112,230,197,.06)}.research-badge::before{content:'↗';font-size:12px}.research-note{margin-top:10px;color:#9eabc0;font-size:12px}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="session-sidebar" aria-label="Chat sessions">
+    <div class="sidebar-head"><span class="sidebar-title">Sessions</span><span class="ver">local</span></div>
+    <button type="button" class="sidebar-new" id="sidebarNewChat">＋ New session</button>
+    <div class="sidebar-sessions" id="sidebarSessionList"></div>
+    <div class="sidebar-note"><b>Private by design</b>Chats stay in this browser. genath.ai works locally with no API key required.</div>
+  </aside>
+  <header>
+    <div class="brand"><div class="brand-mark">✦</div><div class="brand-copy"><h1>genath.ai</h1><small>LOCAL AI WORKSPACE</small></div><span class="ver" title="Current version">v5.2</span></div><div class="model-chip" aria-label="Active model"><span class="model-dot"></span><strong>genath.ai</strong><span id="networkStatus">v5.2 · Checking…</span></div>
+    <div class="hbtns">
+      <button type="button" class="ghost" id="fsBtn" title="Fullscreen">⛶</button><button type="button" class="ghost" id="newChat">＋ New chat</button><button type="button" class="ghost" id="sessbtn">Chats</button><button type="button" class="ghost" id="authbtn">Guest</button><button type="button" class="ghost" id="setbtn">Settings</button><button type="button" class="ghost" id="logbtn">Updates</button>
+    </div>
+  </header>
+  <div class="toolbar"><span class="pill model" aria-label="Active assistant"><i></i><span>genath.ai 5.2 · Ready</span></span><span class="pill" aria-label="Capabilities"><i></i><span>Chat · Code · Create</span></span><span class="pill network-pill" id="networkPill" aria-live="polite"><i></i><span id="networkLabel">Network: checking…</span></span><button type="button" class="pill" id="mode" aria-pressed="false"><i></i><span id="modeLabel">Answer only</span></button></div>
+  <div id="flow" aria-live="polite"><div class="empty" id="empty"><div class="empty-title">What will you create today?</div><div class="empty-desc">A private, local-first AI for conversation, coding, ideas, explanations, and creative work. Start typing or choose a prompt below.</div><div class="chips" id="chips"></div></div></div>
+  <div class="composer"><div class="model-panel" id="modelPanel"><h4>genath.ai response speed</h4><div class="speed-row"><button type="button" class="speed-btn" data-speed="fast" aria-pressed="false">Fast<small>Quick answers</small></button><button type="button" class="speed-btn" data-speed="medium" aria-pressed="true">Medium<small>Balanced</small></button><button type="button" class="speed-btn" data-speed="slow" aria-pressed="false">Slow<small>More thoughtful</small></button></div><div class="sidebar-note" style="margin-top:10px"><b>genath.ai 5.2</b>One assistant for chat, coding, ideas, explanations, calculations, and creative work.</div></div><div class="row"><div class="picker-wrap"><button type="button" class="arrow-btn" id="arrowBtn" aria-label="Open Tota response settings" aria-expanded="false" title="genath.ai response speed">⌃</button></div><input id="q" autocomplete="off" enterkeyhint="go" placeholder="Ask genath.ai anything — chat, code, create, or explain…" aria-label="Your question" autofocus><button type="button" id="go">Send</button></div></div>
+</div>
+<div class="overlay" id="settings" hidden><div class="sheet" role="dialog" aria-label="Settings"><div class="sheet-head"><h2>Settings</h2><button type="button" class="ghost" id="closeSet">Close</button></div><h3>Color theme</h3><p>Tap a theme to apply it. The preview shows the accent, background and answer colors.</p><div class="themes" id="themes"></div></div></div>
+<div class="overlay" id="auth" hidden><div class="sheet" role="dialog" aria-label="Account"><div class="sheet-head"><h2>Account</h2><button type="button" class="ghost" id="closeAuth">Close</button></div><p id="authStatus" style="margin-bottom:12px">You are using Guest mode. Chats are saved only on this device.</p><div id="authGuestView"><button type="button" class="ghost" id="btnSignIn" style="width:100%;margin-bottom:8px;padding:10px">Sign in / Create account</button><p style="font-size:13px;color:var(--muted)">Local only — no server, no real password security. Just separates chat history on this browser.</p></div><div id="authFormView" hidden><label style="display:block;font-size:13px;margin-bottom:4px">Name</label><input id="authName" placeholder="Your name" style="width:100%;margin-bottom:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit"><label style="display:block;font-size:13px;margin-bottom:4px">Password (optional)</label><input id="authPass" type="password" placeholder="Optional" style="width:100%;margin-bottom:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit"><div style="display:flex;gap:8px"><button type="button" id="btnDoSignIn" style="flex:1;padding:10px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:600">Sign in</button><button type="button" class="ghost" id="btnCancelAuth" style="padding:10px 14px">Cancel</button></div></div><div id="authSignedView" hidden><button type="button" class="ghost" id="btnSignOut" style="width:100%;padding:10px">Sign out (back to Guest)</button></div></div></div>
+<div class="overlay" id="sessions" hidden><div class="sheet" role="dialog" aria-label="Your chats"><div class="sheet-head"><h2>Your chats</h2><button type="button" class="ghost" id="closeSess">Close</button></div><p>Chats are stored only in this browser. Tap one to open it, or start a new chat anytime.</p><div class="session-list" id="sessionList"></div></div></div>
+<div class="overlay" id="panel" hidden><div class="sheet" role="dialog" aria-label="Update log"><div class="sheet-head"><h2>genath.ai update log</h2><button type="button" class="ghost" id="close">Close</button></div><h3>v5.2 <small>current</small></h3><ul><li><b>Network-aware research</b> — when internet access is available, knowledge and current-topic questions can search Wikipedia and return linked sources.</li><li><b>Offline fallback</b> — if the network is unavailable or a lookup fails, genath.ai automatically answers with its local knowledge and reasoning instead of breaking.</li><li><b>Live network status</b> — the header and toolbar show whether genath.ai is in Network ready or Local mode.</li><li><b>Smarter routing</b> — coding, writing, games, and personal requests stay fast and local; research-shaped questions use the network when appropriate.</li><li><b>Research presentation</b> — answers show their source, related links, and readable research steps.</li></ul><h3>v5.1</h3><ul><li>Manus-inspired header, darker prompts and white answer cards, mode-aware composer, and persistent multi-chat sidebar.</li></ul></div></div>
+<script>
+// genath.ai 5.2 — Standalone Local AI genath.ai 5.2 (rich formatting, copy blocks, intent detection, games)
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const clean = v => Math.abs(v) < 1e-12 ? 0 : v;
+const rad = x => x * Math.PI / 180;
+
+const FUNCS = {
+  sqrt: Math.sqrt, cbrt: Math.cbrt, abs: Math.abs, round: Math.round,
+  floor: Math.floor, ceil: Math.ceil, ln: Math.log, log: Math.log10, exp: Math.exp,
+  sin: x => clean(Math.sin(rad(x))),
+  cos: x => clean(Math.cos(rad(x))),
+  tan: x => Math.abs(Math.cos(rad(x))) < 1e-12 ? NaN : clean(Math.tan(rad(x)))
+};
+const CONSTS = { pi: Math.PI, e: Math.E };
+let lastAns = 0n;
+
+/* ---------- number words ---------- */
+const ONES = {zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
+const TENS = {twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const SCALE = {thousand:1e3,million:1e6,billion:1e9,trillion:1e12};
+const isNumWord = w => has(ONES, w) || has(TENS, w) || w === 'hundred' || has(SCALE, w);
+function canFollow(prev, p) {
+  if (has(TENS, prev)) return (has(ONES, p) && ONES[p] >= 1 && ONES[p] <= 9) || has(SCALE, p);
+  if (has(ONES, prev)) return (ONES[prev] >= 1 && ONES[prev] <= 9 && p === 'hundred') || has(SCALE, p);
+  if (prev === 'hundred') return has(ONES, p) || has(TENS, p) || has(SCALE, p);
+  return has(ONES, p) || has(TENS, p);
+}
+const ws = x => /^\s+$/.test(x || '');
+function wordsToDigits(s) {
+  const parts = s.match(/[a-z]+|[^a-z]+/g) || [];
+  let out = '', i = 0;
+  while (i < parts.length) {
+    if (!isNumWord(parts[i])) { out += parts[i++]; continue; }
+    let total = 0, cur = 0, prev = null, j = i, last = i;
+    while (j < parts.length) {
+      const p = parts[j];
+      if (isNumWord(p) && (prev === null || canFollow(prev, p))) {
+        if (has(ONES, p)) cur += ONES[p];
+        else if (has(TENS, p)) cur += TENS[p];
+        else if (p === 'hundred') cur = (cur || 1) * 100;
+        else { total += (cur || 1) * SCALE[p]; cur = 0; }
+        prev = p; last = j; j++;
+      } else if (prev !== null && (ws(p) || p === '-') && parts[j + 1] !== undefined && isNumWord(parts[j + 1]) && canFollow(prev, parts[j + 1])) {
+        j++;
+      } else if (prev !== null && ws(p) && parts[j + 1] === 'and' && ws(parts[j + 2]) && parts[j + 3] !== undefined &&
+                 isNumWord(parts[j + 3]) && (prev === 'hundred' || has(SCALE, prev)) && canFollow(prev, parts[j + 3])) {
+        j += 3;
+      } else break;
+    }
+    out += String(total + cur); i = last + 1;
+  }
+  return out;
+}
+
+/* ---------- everyday phrasing -> plain expression ---------- */
+const N = '-?\\d+(?:\\.\\d+)?', P = '\\d+(?:\\.\\d+)?';
+const re = (src, f) => new RegExp(src, f || '');
+function normalize(raw) {
+  let s = raw.toLowerCase()
+    .replace(/[$€£₹]/g, '')
+    .replace(/(\d),(?=\d{3}\b)/g, '$1')
+    .replace(/[?=,]/g, ' ')
+    .replace(/\.+\s*$/, '')
+    .replace(/\b(what is|what's|whats|calculate|compute|solve|how much is|tell me|please|equals|is)\b/g, ' ');
+  s = wordsToDigits(s);
+  s = s
+    .replace(re(`\\b(?:average|mean) of\\s+(${P}(?:\\s+(?:and\\s+)?${P})+)`), (m, list) => {
+      const nums = list.match(/\d+(?:\.\d+)?/g);
+      return '((' + nums.join('+') + ')/' + nums.length + ')';
+    })
+    .replace(re(`(${P})\\s*what percent of\\s*(${P})`), '($1/$2*100)')
+    .replace(re(`what percent\\s*(${P})\\s*of\\s*(${P})`), '($1/$2*100)')
+    .replace(re(`\\badd\\s+(${N})\\s+(?:and|to)\\s+(${N})`), '($1+$2)')
+    .replace(re(`\\bsubtract\\s+(${N})\\s+from\\s+(${N})`), '($2-$1)')
+    .replace(re(`\\bmultiply\\s+(${N})\\s+(?:by|and|with)\\s+(${N})`), '($1*$2)')
+    .replace(re(`\\bdivide\\s+(${N})\\s+by\\s+(${N})`), '($1/$2)')
+    .replace(re(`\\b(?:sum|total) of\\s+(${N})\\s+and\\s+(${N})`), '($1+$2)')
+    .replace(re(`\\bproduct of\\s+(${N})\\s+and\\s+(${N})`), '($1*$2)')
+    .replace(re(`\\bremainder of\\s+(${N})\\s*(?:divided by|over|/|by)\\s*(${N})`), '($1%$2)')
+    .replace(re(`(${P})\\s*(?:%|percent)\\s*off\\s*(${P})`, 'g'), '($2*(1-$1/100))')
+    .replace(re(`(${P})\\s*(?:%|percent)\\s*of\\b`, 'g'), '($1/100)*')
+    .replace(re(`^(${P})\\s*%$`), '($1/100)')
+    .replace(/\bhalf of\s*/g, '0.5*')
+    .replace(/\bquarter of\s*/g, '0.25*')
+    .replace(/\b(?:double|twice)\s*/g, '2*')
+    .replace(/\btriple\s*/g, '3*')
+    .replace(re(`\\bsquare of\\s*(${P})`, 'g'), '($1^2)')
+    .replace(re(`\\bcube of\\s*(${P})`, 'g'), '($1^3)')
+    .replace(/\bsquare root of\s*/g, 'sqrt ')
+    .replace(/\bcube root of\s*/g, 'cbrt ')
+    .replace(re(`\\b(sqrt|cbrt)\\s+(${P})`, 'g'), '$1($2)')
+    .replace(/\bnegative\s*/g, '-')
+    .replace(/\b(?:plus|and)\b/g, '+')
+    .replace(/\bminus\b/g, '-')
+    .replace(/\b(?:times|multiplied by|multiply by|into)\b|×|(?<=\d)\s*x\s*(?=\d)/g, '*')
+    .replace(/\b(?:divided by|divide by|over)\b|÷/g, '/')
+    .replace(/\b(?:raised to the power of|raised to|to the power of|to power of|power of|power)\b/g, '^')
+    .replace(/\bsquared\b/g, '^2').replace(/\bcubed\b/g, '^3')
+    .replace(/\b(?:mod|modulo)\b/g, '%')
+    .replace(/\*\*/g, '^')
+    .replace(/(\d)\s*(\(|[a-z])/g, '$1*$2')
+    .replace(/\)\s*(\(|[a-z\d])/g, ')*$1')
+    .trim();
+  if (/^[*\/^%]/.test(s)) s = 'ans' + s;
+  return s;
+}
+
+/* ---------- tokenizer + parser (BigInt for whole numbers) ---------- */
+function tokenize(s) {
+  const out = [], r = /\s*(\d+\.?\d*|\.\d+|[a-z]+|[-+*/^%()!])/y;
+  let m, pos = 0;
+  while (pos < s.length) {
+    r.lastIndex = pos;
+    m = r.exec(s);
+    if (!m) { if (/^\s*$/.test(s.slice(pos))) break; throw new Error('bad'); }
+    out.push(m[1]); pos = r.lastIndex;
+  }
+  return out;
+}
+
+const big = v => typeof v === 'bigint', num = v => Number(v);
+const A = {
+  '+': (a, b) => big(a) && big(b) ? a + b : num(a) + num(b),
+  '-': (a, b) => big(a) && big(b) ? a - b : num(a) - num(b),
+  '*': (a, b) => big(a) && big(b) ? a * b : num(a) * num(b),
+  '/'(a, b) {
+    if (num(b) === 0) throw new Error('zero');
+    if (big(a) && big(b)) return a % b === 0n ? a / b : num(a) / num(b);
+    return num(a) / num(b);
+  },
+  '%'(a, b) {
+    if (num(b) === 0) throw new Error('zero');
+    return big(a) && big(b) ? a % b : num(a) % num(b);
+  },
+  '^'(a, b) {
+    if (big(a) && big(b) && b >= 0n && b <= 5000n && a.toString().length * Number(b) <= 20000) return a ** b;
+    return Math.pow(num(a), num(b));
+  }
+};
+const SYM = { '+': '+', '-': '−', '*': '×', '/': '÷', '%': 'mod', '^': '^' };
+
+function fmt(r) {
+  if (big(r)) {
+    const t = r.toString(), digits = t.replace('-', '').length;
+    if (digits > 60) return t.slice(0, t[0] === '-' ? 21 : 20) + '… (' + digits + ' digits)';
+    return r.toLocaleString('en-US');
+  }
+  if (!isFinite(r)) return null;
+  r = parseFloat(r.toPrecision(12));
+  if (Math.abs(r) >= 1e21 || (r !== 0 && Math.abs(r) < 1e-9)) return String(r);
+  return r.toLocaleString('en-US', { maximumFractionDigits: 10 });
+}
+const sv = v => { const f = fmt(v); return f === null ? String(v) : f; };
+
+function parse(tokens, steps) {
+  let i = 0;
+  const peek = () => tokens[i], next = () => tokens[i++];
+  const fail = () => { throw new Error('bad'); };
+  const bin = (o, a, b) => {
+    const r = A[o](a, b);
+    steps.push(sv(a) + ' ' + SYM[o] + ' ' + sv(b) + ' = ' + sv(r));
+    return r;
+  };
+
+  function expr() {
+    let v = term();
+    while (peek() === '+' || peek() === '-') { const o = next(); v = bin(o, v, term()); }
+    return v;
+  }
+  function term() {
+    let v = unary();
+    while (peek() === '*' || peek() === '/' || peek() === '%') { const o = next(); v = bin(o, v, unary()); }
+    return v;
+  }
+  function unary() {
+    if (peek() === '-') { next(); return -unary(); }
+    if (peek() === '+') { next(); return unary(); }
+    return power();
+  }
+  function power() {
+    const b = postfix();
+    if (peek() === '^') { next(); return bin('^', b, unary()); }
+    return b;
+  }
+  function postfix() {
+    let v = primary();
+    while (peek() === '!') {
+      next();
+      const n = num(v);
+      if (!Number.isInteger(n) || n < 0 || n > 1000) throw new Error('fact');
+      let f = 1n; for (let k = 2n; k <= BigInt(n); k++) f *= k;
+      steps.push(n + '! = ' + sv(f));
+      v = f;
+    }
+    return v;
+  }
+  function primary() {
+    const t = next();
+    if (t === undefined) fail();
+    if (/^\d+$/.test(t)) return BigInt(t);
+    if (/^[\d.]/.test(t)) return parseFloat(t);
+    if (t === '(') { const v = expr(); if (next() !== ')') fail(); return v; }
+    if (t === 'ans') return lastAns;
+    if (has(CONSTS, t)) return CONSTS[t];
+    if (has(FUNCS, t)) {
+      if (peek() !== '(') fail();
+      next(); const v = expr(); if (next() !== ')') fail();
+      const r = FUNCS[t](num(v));
+      steps.push(t + '(' + sv(v) + ') = ' + sv(r));
+      return r;
+    }
+    fail();
+  }
+  const result = expr();
+  if (i < tokens.length) fail();
+  return result;
+}
+
+function solve(input) {
+  const expr = normalize(input);
+  if (!/\d|\bpi\b|\be\b|\bans\b/.test(expr)) return { err: "I only do math. Try something like 12 * 8, twenty plus five, or 20% of 150.", kind: 'nomath' };
+  try {
+    const steps = [];
+    const r = parse(tokenize(expr), steps);
+    const shown = fmt(r);
+    if (shown === null) return { err: "That isn't a real number, or it's too large.", kind: 'big' };
+    lastAns = r;
+    const same = expr.replace(/\s/g, '') === input.toLowerCase().replace(/\s/g, '');
+    return { ok: shown, read: same ? null : expr, steps };
+  } catch (e) {
+    if (e.message === 'zero') return { err: "Can't divide by zero.", kind: 'zero' };
+    if (e.message === 'fact') return { err: "Factorial needs a whole number from 0 to 1000.", kind: 'fact' };
+    return { err: "I couldn't read that as math. Check the brackets and operators.", kind: 'bad' };
+  }
+}
+
+/* ---------- genath.ai 5.2 single-assistant configuration ---------- */
+const $ = id => document.getElementById(id);
+const q = $('q'), flow = $('flow');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let model = 'pointer';
+let resMode = 'auto'; // auto | offline | online
+let speed = 'medium'; // fast | medium | slow
+const MODELS = {
+  pointer: { label: 'genath.ai 5.2', ph: 'Ask Tota anything — chat, code, explain, write, or create…' }
+};
+const RES_MODES = {
+  auto:    { label: 'Tota: Ready' },
+  offline: { label: 'Tota: Local' },
+  online:  { label: 'Tota: Ready' }
+};
+
+/* ---------- emoji ---------- */
+const EMOJI = [
+  ['river','🌊'],['ocean','🌊'],['sea','🌊'],['water','💧'],['mountain','⛰️'],['volcano','🌋'],['desert','🏜️'],['island','🏝️'],['beach','🏖️'],
+  ['forest','🌳'],['rainforest','🌴'],['tree','🌳'],['flower','🌸'],['rose','🌹'],['snow','❄️'],['rain','🌧️'],['weather','⛅'],['sun','☀️'],['moon','🌙'],
+  ['star','⭐'],['planet','🪐'],['space','🚀'],['rocket','🚀'],['earth','🌍'],['country','🌍'],['city','🏙️'],['capital','🏛️'],['castle','🏰'],['bridge','🌉'],['tower','🗼'],
+  ['animal','🐾'],['dog','🐶'],['cat','🐱'],['bird','🐦'],['fish','🐟'],['whale','🐋'],['shark','🦈'],['lion','🦁'],['tiger','🐯'],['elephant','🐘'],['monkey','🐵'],
+  ['snake','🐍'],['bee','🐝'],['butterfly','🦋'],['spider','🕷️'],['dragon','🐉'],['unicorn','🦄'],
+  ['war','⚔️'],['history','📜'],['science','🔬'],['physics','⚛️'],['chemistry','🧪'],['math','➗'],['computer','💻'],['robot','🤖'],['ai','🤖'],['phone','📱'],
+  ['music','🎵'],['song','🎵'],['film','🎬'],['movie','🎬'],['art','🎨'],['painting','🎨'],['book','📚'],['school','🎓'],
+  ['food','🍽️'],['fruit','🍎'],['pizza','🍕'],['coffee','☕'],['tea','🍵'],['bread','🍞'],['cake','🍰'],['egg','🥚'],['milk','🥛'],
+  ['money','💰'],['health','🩺'],['disease','🦠'],['sport','⚽'],['football','⚽'],['basketball','🏀'],
+  ['car','🚗'],['train','🚂'],['plane','✈️'],['ship','🚢'],['energy','⚡'],['electric','⚡'],['fire','🔥'],
+  ['heart','❤️'],['love','❤️'],['happy','😀'],['smile','😀'],['sad','😢'],['cry','😭'],['laugh','😂'],['angry','😠'],['sleep','😴'],
+  ['clap','👏'],['thumbs up','👍'],['party','🎉'],['birthday','🎂'],['gift','🎁'],['crown','👑'],['king','👑'],['queen','👑'],['diamond','💎'],
+  ['ghost','👻'],['skull','💀'],['alien','👽'],['lock','🔒'],['bomb','💣'],['religion','🙏'],['president','🏛️']
+];
+const EMOJI_RES = EMOJI.map(([k, e]) => [new RegExp('\\b' + k + '(?:s|es)?\\b', 'i'), e, k]);
+function emojisIn(text, max) {
+  const hits = [];
+  for (const [r, e, k] of EMOJI_RES) { const m = r.exec(text); if (m) hits.push({ i: m.index, e, k }); }
+  hits.sort((a, b) => a.i - b.i);
+  const seen = new Set(), out = [];
+  for (const h of hits) if (!seen.has(h.e)) { seen.add(h.e); out.push(h); }
+  return out.slice(0, max || 6);
+}
+const wantsEmoji = t => /\bemo?j[iy]s?\b/i.test(t);
+const stripEmoji = t => t.replace(/\b(?:with|using|use|add|plus|and|in|some|the)?\s*emo?j[iy]s?\b/gi, ' ').replace(/\s+/g, ' ').trim();
+function emojiLookup(text) {
+  if (!wantsEmoji(text)) return null;
+  const t = text.toLowerCase().replace(/[?!.]+$/, '').trim();
+  let m = t.match(/^(?:please\s+|pls\s+)?(?:(?:give|show|send|get|find)\s+me\s+|what(?:'s| is)\s+|i want\s+|i need\s+)?(?:an?\s+|the\s+|some\s+)?emo?j[iy]s?(?:\s+(?:for|of|about))?\s*(.*)$/);
+  if (m) return { target: m[1].trim() };
+  m = t.match(/^(.+?)\s+emo?j[iy]s?$/);
+  if (m) {
+    const target = m[1].trim();
+    const words = target.split(/\s+/);
+    const bad = /\d|%|\b(?:summar\w*|paragraph|explain|research|tell|about|with|using|plus|minus|times|divided|over|power|squared|cubed)\b/;
+    if (words.length <= 4 && !bad.test(target) && wordsToDigits(target) === target) return { target };
+  }
+  return null;
+}
+const keycap = str => str.replace(/[\d\-.,]/g, c => c === '-' ? '➖' : c === '.' ? '🔹' : c === ',' ? '' : c + '\uFE0F\u20E3');
+
+/* ---------- Built-in offline knowledge helpers ---------- */
+const FILL = new Set('me my of on the a an is are was were to for about please pls plz give tell tel write show what whats what\'s who whos who\'s where how does do can could you i want need know learn more some little small short brief quick one in as with using use and it this that'.split(' '));
+const CMD = ['summary', 'summarize', 'summarise', 'paragraph', 'research', 'explain', 'explanation', 'describe', 'definition', 'define', 'information', 'details', 'search', 'about', 'overview'];
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function isFiller(w) {
+  if (FILL.has(w)) return true;
+  if (w.length < 4) return false;
+  return CMD.some(c => Math.abs(c.length - w.length) <= 2 && lev(w, c) <= (c.length >= 8 ? 2 : 1));
+}
+function cleanTopic(raw) {
+  const words = raw.toLowerCase().replace(/["“”?!]+/g, ' ').replace(/[.,;:]+(\s|$)/g, ' ').trim().split(/\s+/).filter(Boolean);
+  let a = 0, z = words.length;
+  while (a < z && a < 7 && isFiller(words[a])) a++;
+  while (z > a && z > words.length - 7 && isFiller(words[z - 1])) z--;
+  const out = words.slice(a, z).join(' ');
+  return out || words.join(' ');
+}
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const ABBR = /^(?:[A-Z]\.?|[A-Z]\.[A-Z]\.?|St\.|Dr\.|Mr\.|Mrs\.|Ms\.|Jr\.|Sr\.|vs\.|No\.|Mt\.|Co\.|Inc\.|Ltd\.|ca?\.|approx\.)$/;
+function sentences(t) {
+  const out = [], re = /[.!?]["')\]]*\s+(?=[A-Z0-9"“(])/g;
+  let start = 0, m;
+  while ((m = re.exec(t))) {
+    const end = m.index + m[0].length;
+    const piece = t.slice(start, end).trim();
+    if (ABBR.test(piece.replace(/["')\]]+$/, '').split(/\s+/).pop())) continue;
+    out.push(piece); start = end;
+  }
+  const rest = t.slice(start).trim();
+  if (rest) out.push(rest);
+  return out;
+}
+
+/* ---------- Offline knowledge library ---------- */
+const KB = [
+['Amazon River','River in South America','The Amazon River in South America carries more water than any other river on Earth and is about 6,400 km long. It flows from the Andes in Peru through Colombia and Brazil to the Atlantic Ocean. Its basin holds the Amazon rainforest, the largest tropical rainforest in the world.','amazon|the amazon|amazon rainforest'],
+['Nile','River in Africa','The Nile is a river in northeastern Africa, around 6,650 km long, and is often called the longest river in the world. It flows north through eleven countries to the Mediterranean Sea, and the Blue Nile and White Nile meet at Khartoum. Ancient Egyptian civilization grew along its banks.','nile river|river nile'],
+['Earth','Third planet from the Sun','Earth is the third planet from the Sun and the only place known to support life. It formed about 4.5 billion years ago, and roughly 71 percent of its surface is covered by water. It has one natural satellite, the Moon.','planet earth|the earth'],
+['Moon','Earth\'s natural satellite','The Moon is Earth\'s only natural satellite, about 384,400 km away, with a diameter roughly a quarter of Earth\'s. Its gravity causes the ocean tides. In 1969 it became the first world beyond Earth to be visited by humans.','the moon|lunar'],
+['Sun','Star at the center of the Solar System','The Sun is the star at the center of the Solar System and holds about 99.8 percent of its mass. It is a ball of hot plasma whose core fuses hydrogen into helium, releasing the energy that lights and warms Earth. Its surface is around 5,500 °C.','the sun|our sun'],
+['Solar System','The Sun and everything orbiting it','The Solar System is the Sun and all the objects bound to it by gravity, formed about 4.6 billion years ago. It has eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune. It also contains moons, dwarf planets, asteroids and comets.','the solar system|planets'],
+['Mars','Fourth planet from the Sun','Mars is the fourth planet from the Sun, a cold desert world that looks red because of iron oxide in its soil. It has a thin atmosphere, two small moons called Phobos and Deimos, and Olympus Mons, the tallest volcano in the Solar System. Robotic rovers have explored its surface.','planet mars|red planet'],
+['Black hole','Region of extreme gravity','A black hole is a region of space where gravity is so strong that nothing, not even light, can escape once it crosses the event horizon. Many form when massive stars collapse at the end of their lives. The first image of one, in the galaxy M87, was released in 2019.','black holes'],
+['Photosynthesis','How plants make food from light','Photosynthesis is the process by which plants, algae and some bacteria use light to turn water and carbon dioxide into glucose. It releases oxygen as a by-product. In plants it takes place in chloroplasts, which contain the green pigment chlorophyll.',''],
+['Gravity','Force that attracts masses','Gravity is the force that pulls objects with mass toward each other. Newton described it as a universal attraction, and Einstein later explained it as the curving of spacetime by mass and energy. It keeps planets in orbit and gives objects an acceleration of about 9.8 m/s² near Earth\'s surface.',''],
+['DNA','Molecule that carries genetic information','DNA, or deoxyribonucleic acid, is the molecule that carries the genetic instructions for living things. Its double-helix shape was described in 1953 by James Watson and Francis Crick, using X-ray data from Rosalind Franklin. The instructions are written with four bases: A, T, C and G.','deoxyribonucleic acid'],
+['Water cycle','Movement of water on Earth','The water cycle is the continuous movement of water between the oceans, air and land. The Sun\'s heat makes water evaporate, it condenses into clouds, falls as rain or snow, and then flows back to the sea through rivers, ice and groundwater.','hydrological cycle'],
+['Climate change','Long-term shift in global climate','Climate change is the long-term shift in Earth\'s temperatures and weather patterns. Since the 1800s it has been driven mainly by human activity, especially burning coal, oil and gas, which raises greenhouse gases like carbon dioxide and methane. Global temperatures are now more than 1 °C above pre-industrial levels.','global warming'],
+['Internet','Global network of computer networks','The internet is a worldwide network of networks that lets computers share data using common rules called protocols. It grew from the US ARPANET project in the 1960s and 1970s. The World Wide Web, invented by Tim Berners-Lee around 1989, is a service that runs on top of it.','the internet|web'],
+['Computer','Machine that processes data','A computer is a machine that follows instructions to store and process data. Early designs were mechanical, and electronic computers appeared in the 1940s. Modern computers are built around microchips and run everything from phones to supercomputers.','computers'],
+['Artificial intelligence','Machines that learn and reason','Artificial intelligence is the field of building computer systems that can do tasks that normally need human intelligence, such as understanding language, recognizing images and making decisions. The term was coined in 1956. Most modern AI relies on machine learning, where systems learn patterns from large amounts of data.','ai|machine learning'],
+['World War II','Global war, 1939 to 1945','World War II was a global war fought from 1939 to 1945 between the Allies and the Axis powers. It began when Germany invaded Poland and ended after Germany surrendered in May 1945 and Japan in September 1945, following the atomic bombings of Hiroshima and Nagasaki. It was the deadliest conflict in history, with tens of millions of deaths.','ww2|wwii|second world war|world war 2|world war two'],
+['World War I','Global war, 1914 to 1918','World War I was a global war fought from 1914 to 1918, mainly between the Allies and the Central Powers. It was triggered by the assassination of Archduke Franz Ferdinand of Austria-Hungary in June 1914. Around 20 million people died, and the Treaty of Versailles in 1919 formally ended the war with Germany.','ww1|wwi|first world war|world war 1|world war one|great war'],
+['Roman Empire','Ancient empire of Rome','The Roman Empire began in 27 BC when Augustus became the first emperor, and it grew to rule the whole Mediterranean world. The western half fell in AD 476, while the eastern half, the Byzantine Empire, lasted until 1453. Rome left lasting marks in law, language, engineering and government.','rome|ancient rome'],
+['Ancient Egypt','Civilization along the Nile','Ancient Egypt was a civilization along the Nile that lasted about 3,000 years, from around 3100 BC until the Roman conquest in 30 BC. It was ruled by pharaohs and is famous for its pyramids at Giza, its hieroglyphic writing and its temples and tombs.','egypt|egyptians'],
+['Albert Einstein','Physicist, 1879 to 1955','Albert Einstein was a German-born physicist who developed the theories of special relativity in 1905 and general relativity in 1915. His equation E = mc² links mass and energy. He won the 1921 Nobel Prize in Physics for explaining the photoelectric effect.','einstein'],
+['Isaac Newton','Scientist, 1643 to 1727','Isaac Newton was an English mathematician and physicist who described the laws of motion and universal gravitation in his 1687 book Principia. He also developed calculus and made major discoveries about light and color.','newton'],
+['Leonardo da Vinci','Renaissance artist and inventor','Leonardo da Vinci, who lived from 1452 to 1519, was an Italian artist, scientist and inventor of the Renaissance. He painted the Mona Lisa and The Last Supper, and his notebooks hold studies of anatomy, machines and nature.','leonardo|da vinci|davinci'],
+['Mahatma Gandhi','Leader of India\'s independence movement','Mohandas Karamchand Gandhi, known as Mahatma Gandhi, lived from 1869 to 1948 and led India\'s nonviolent movement for independence from British rule. He is known for campaigns such as the 1930 Salt March. India became independent in 1947, and he was assassinated in 1948.','gandhi|gandhiji'],
+['Mount Everest','Highest mountain above sea level','Mount Everest, in the Himalayas on the border of Nepal and China, is the highest mountain above sea level at about 8,849 meters. Edmund Hillary and Tenzing Norgay made the first confirmed climb to its summit in 1953.','everest'],
+['Pacific Ocean','Largest ocean on Earth','The Pacific Ocean is the largest and deepest ocean, covering about a third of Earth\'s surface. It holds the Mariana Trench, whose deepest point is nearly 11,000 meters down, and is ringed by the volcanoes and earthquake zones of the Ring of Fire.','pacific'],
+['Sahara','Largest hot desert','The Sahara is the world\'s largest hot desert, covering about 9 million square kilometers across North Africa. It includes sand dunes, rocky plateaus and mountains, and has very little rain.','sahara desert'],
+['Great Wall of China','Ancient fortification','The Great Wall of China is a series of walls and fortifications built across northern China over many centuries to guard against invasions. The best-known sections were built during the Ming dynasty, and all the walls together stretch for thousands of kilometers.','great wall'],
+['Taj Mahal','Marble mausoleum in Agra, India','The Taj Mahal is a white marble mausoleum in Agra, India, built by the Mughal emperor Shah Jahan in memory of his wife Mumtaz Mahal. Construction finished around 1653. It is a UNESCO World Heritage Site and one of the most famous buildings in the world.','taj'],
+['Moon landing','Apollo 11 mission, 1969','The first Moon landing took place on 20 July 1969 during NASA\'s Apollo 11 mission. Neil Armstrong and Buzz Aldrin walked on the surface while Michael Collins orbited above. Twelve people walked on the Moon in total, across six landings that ended with Apollo 17 in 1972.','apollo 11|moon landings|apollo'],
+['Dinosaurs','Prehistoric reptiles','Dinosaurs were a group of reptiles that dominated life on land from about 230 million to 66 million years ago. Most died out after an asteroid struck Earth 66 million years ago. Birds are their living descendants.','dinosaur|dinasaur|dinosaurs'],
+['Evolution','Change in living things over generations','Evolution is the change in the inherited traits of populations over many generations. Charles Darwin and Alfred Russel Wallace explained its main mechanism, natural selection, and Darwin published On the Origin of Species in 1859.','darwin|natural selection'],
+['Human heart','Organ that pumps blood','The human heart is a muscular organ about the size of a fist that pumps blood around the body. It has four chambers and beats roughly 100,000 times a day, delivering oxygen and nutrients to every tissue.','heart|the heart'],
+['Volcano','Opening where magma erupts','A volcano is an opening in Earth\'s crust where molten rock, ash and gases escape. Many lie along the Ring of Fire around the Pacific Ocean, and eruptions can build mountains or devastate surrounding areas.','volcanoes'],
+['Earthquake','Shaking of the ground','An earthquake is a sudden shaking of the ground caused by the release of energy along a crack in Earth\'s crust called a fault. Instruments called seismometers record the waves, and the strength is described by a magnitude scale.','earthquakes'],
+['Rainforest','Dense forest with heavy rainfall','Rainforests are dense forests that get heavy rainfall all year. They cover a small part of Earth\'s land but are home to a huge share of its plant and animal species. The largest is the Amazon rainforest in South America.','rainforests|rain forest'],
+['India','Country in South Asia','India is a country in South Asia with about 1.4 billion people, making it the most populous country in the world. Its capital is New Delhi, and Hindi and English are widely used for government. It became independent from British rule in 1947.','republic of india|bharat'],
+['Python','Programming language','Python is a programming language created by Guido van Rossum and first released in 1991. It is known for readable code and is widely used for websites, data science and artificial intelligence.','python programming|python language'],
+['Electricity','Flow of electric charge','Electricity is the flow of electric charge, usually carried by electrons moving through a conductor such as a copper wire. It is measured in units like volts and amperes, and is generated in power plants and by sources such as solar panels and wind turbines.','electric'],
+['Atom','Basic unit of matter','An atom is the basic unit of ordinary matter. It has a nucleus made of protons and neutrons with electrons around it, and the number of protons decides which chemical element it is.','atoms'],
+['Cell','Basic unit of life','A cell is the smallest unit that can carry out the processes of life. Most cells contain a cell membrane, cytoplasm and genetic material. Plant cells also have a cell wall, chloroplasts and usually a large central vacuole.','cells'],
+['Mitochondria','Structures that release usable energy in cells','Mitochondria are structures inside most eukaryotic cells. They release usable energy from food through cellular respiration and are often called the powerhouses of the cell.','mitochondrion'],
+['Chloroplast','Structure where photosynthesis happens','A chloroplast is a structure found in plant cells and algae. It contains chlorophyll, which absorbs light energy used in photosynthesis.','chloroplasts'],
+['Ecosystem','Living things and their environment','An ecosystem includes the living organisms in an area and the non-living parts of their surroundings. Plants, animals, fungi, microbes, water, air and soil interact within it.','ecosystems'],
+['Food chain','Path showing how energy passes between organisms','A food chain shows how energy moves from one organism to another when one is eaten by another. It often begins with a producer such as a plant, followed by consumers.','food chains'],
+['Pollination','Transfer of pollen in flowering plants','Pollination is the transfer of pollen from the anther of a flower to a stigma. It can happen through wind, water or animals such as bees, and it allows fertilisation to take place.',''],
+['Biodegradable plastic','Plastic that can be broken down by organisms','Biodegradable plastics are materials that microorganisms can break down under suitable conditions. The speed and completeness of breakdown depend on the material and environment, and some types need industrial composting conditions.','bioplastics|bioplastic'],
+['Renewable energy','Energy from naturally replenished sources','Renewable energy comes from sources that are naturally replenished, such as sunlight, wind, flowing water, geothermal heat and sustainably managed biomass. These sources can reduce reliance on fossil fuels.',''],
+['Fossil fuels','Coal, oil and natural gas','Fossil fuels are coal, oil and natural gas formed from ancient organic matter over millions of years. Burning them releases energy but also adds carbon dioxide and other pollutants to the atmosphere.','coal|petroleum|natural gas'],
+['Water pollution','Contamination of water bodies','Water pollution happens when harmful substances such as sewage, chemicals, plastics or excess fertilisers enter rivers, lakes, seas or groundwater. It can harm wildlife and make water unsafe for people.',''],
+['Air pollution','Harmful substances in the air','Air pollution is the presence of gases or particles in the air at levels that can harm people or the environment. Common sources include vehicle exhaust, industry, burning fuels and dust.',''],
+['Recycling','Processing used materials into new products','Recycling is the process of collecting and processing used materials so they can be made into new products. Paper, glass, metals and some plastics can be recycled, depending on local facilities.',''],
+['Democracy','System in which people have a say in government','Democracy is a system of government in which people have a say in decisions, usually by voting for representatives. Democratic systems commonly include elections, laws and protections for rights.',''],
+['Constitution','Basic principles and laws of a state','A constitution sets out the basic rules for how a country or organisation is governed. It often describes government institutions, their powers and the rights of citizens.',''],
+['United Nations','International organisation founded in 1945','The United Nations is an international organisation founded in 1945 after the Second World War. It works with member countries on peace and security, development, human rights and humanitarian assistance.','un'],
+['French Revolution','Revolution in France beginning in 1789','The French Revolution began in 1789 and transformed France by ending the monarchy and challenging the old social order. It led to major political changes and influenced ideas about citizenship and rights.',''],
+['Industrial Revolution','Period of major industrial and technological change','The Industrial Revolution began in Britain in the late 18th century and spread to other regions. New machines, factories and transport systems changed how goods were made and how people lived and worked.',''],
+['Renaissance','Period of renewed interest in art and learning','The Renaissance was a period of cultural and intellectual change in Europe, roughly from the 14th to the 17th centuries. Artists and scholars explored classical ideas and made advances in art, science and literature.',''],
+['Mughal Empire','Empire that ruled much of the Indian subcontinent','The Mughal Empire was founded in 1526 by Babur and ruled large parts of the Indian subcontinent for centuries. It is remembered for its administration, art, architecture and monuments such as the Taj Mahal.','mughals'],
+['Delhi','Capital territory of India','Delhi is a large metropolitan area in northern India. New Delhi, within the National Capital Territory, is the capital of India and contains important government buildings and historic sites.','new delhi'],
+['Himalayas','Mountain range in Asia','The Himalayas are a vast mountain range in Asia that includes Mount Everest. They stretch across several countries and influence rivers, climate and ecosystems across the region.','himalaya'],
+['Ganges','Major river in South Asia','The Ganges is a major river in South Asia. It rises in the Himalayas and flows across northern India and Bangladesh, supporting farms, cities and ecosystems along its basin.','ganga|ganges river'],
+['Oceans','Large bodies of salt water','Earth has five commonly recognised oceans: Pacific, Atlantic, Indian, Southern and Arctic. Oceans influence weather and climate, support marine ecosystems and help regulate the planet.','ocean'],
+['Weather','Short-term condition of the atmosphere','Weather describes short-term atmospheric conditions such as temperature, rain, wind, humidity and cloud cover. Climate describes the longer-term patterns of weather in a region.',''],
+['States of matter','Common physical forms of substances','The three familiar states of matter are solid, liquid and gas. Plasma is another state. Heating or cooling can change a substance from one state to another, such as melting or evaporation.','solid liquid gas'],
+['Evaporation','Change from liquid to gas at a surface','Evaporation happens when particles at the surface of a liquid gain enough energy to become gas. It can happen below the boiling point and is part of the water cycle.',''],
+['Condensation','Change from gas to liquid','Condensation happens when a gas cools and changes into a liquid. Water vapour condensing into tiny droplets helps form clouds and dew.',''],
+['Force','A push or pull that can change motion','A force is a push or pull that can change an object’s motion, direction or shape. Force is measured in newtons, named after Isaac Newton.','forces'],
+['Energy','Ability to cause change or do work','Energy is the ability to cause change or do work. Common forms include kinetic, potential, thermal, chemical, electrical and light energy. Energy can be transferred or transformed.',''],
+['Sound','Vibrations travelling through a medium','Sound is produced by vibrations and travels as waves through a medium such as air, water or solids. In a vacuum there is no material to carry sound.','sound waves'],
+['Light','Visible electromagnetic radiation','Light is electromagnetic radiation that the human eye can detect. It travels through a vacuum, can reflect and refract, and moves at about 300,000 kilometres per second in a vacuum.',''],
+['Piano','Keyboard musical instrument','A piano is a keyboard instrument in which pressing a key makes a hammer strike one or more strings. The strings vibrate and a soundboard helps amplify the sound. The modern piano developed in Italy around 1700.','acoustic piano'],
+['William Shakespeare','English playwright and poet','William Shakespeare was an English playwright and poet who lived from 1564 to 1616. His plays include Hamlet, Macbeth and Romeo and Juliet, and they are still performed around the world.','shakespeare'],
+['Solar energy','Energy from sunlight','Solar energy is energy from the Sun. Solar panels use photovoltaic cells to convert sunlight directly into electricity, while solar thermal systems use sunlight to provide heat.','solar power'],
+['Wind energy','Energy captured from moving air','Wind energy is captured by turbines that turn the movement of air into mechanical power and then electricity. Wind is a renewable energy source, though output changes with wind conditions.','wind power'],
+['Biodiversity','Variety of life','Biodiversity is the variety of living things, including differences within species, between species and among ecosystems. Healthy biodiversity supports food webs and many natural processes.','biological diversity'],
+['Microorganism','Organism too small to see clearly without magnification','A microorganism is a living thing too small to be seen clearly without a microscope. Bacteria, many fungi, some algae and protozoa are microorganisms; viruses are usually studied alongside them but are not considered living organisms by many definitions.','microbe|microbes'],
+['Friction','Force that resists sliding between surfaces','Friction is a force that resists motion when surfaces touch. It can slow objects down, produce heat and provide grip for walking or braking.',''],
+['Magnetism','Force associated with magnets and moving electric charges','Magnetism is a physical effect associated with magnets and moving electric charges. Magnetic forces can attract or repel, and Earth itself has a magnetic field.','magnetic'],
+['Periodic table','Arrangement of chemical elements','The periodic table arranges chemical elements by increasing atomic number. Elements in the same column often have similar chemical properties, and the table helps scientists understand patterns in matter.',''],
+['Photosynthesis equation','Word equation for photosynthesis','The word equation for photosynthesis is: carbon dioxide + water —light energy→ glucose + oxygen. In plants, the process happens in chloroplasts and uses energy from sunlight.','photosynthesis formula'],
+['Fractions','Numbers representing parts of a whole','A fraction represents part of a whole and is written with a numerator above a denominator. The denominator shows how many equal parts make the whole, and the numerator shows how many parts are being counted.',''],
+['Prime number','Whole number with exactly two positive factors','A prime number is a whole number greater than 1 with exactly two positive factors: 1 and itself. Examples include 2, 3, 5, 7 and 11.','prime numbers'],
+['Area','Measure of a two-dimensional surface','Area measures the amount of surface inside a two-dimensional shape. It is measured in square units; for a rectangle, area equals length multiplied by width.',''],
+['Perimeter','Total distance around a shape','Perimeter is the total distance around the outside of a two-dimensional shape. For a rectangle, it is twice the sum of its length and width.',''],
+['HTML','Markup language for web pages','HTML stands for HyperText Markup Language. It uses elements and tags to structure content on web pages, such as headings, paragraphs, images and links.','hypertext markup language'],
+['CSS','Language for styling web pages','CSS stands for Cascading Style Sheets. It controls the appearance and layout of web pages, including colours, fonts, spacing and responsive designs.','cascading style sheets'],
+['JavaScript','Programming language used on the web','JavaScript is a programming language commonly used to make web pages interactive. It can respond to user actions, update page content and also run outside browsers in server and desktop environments.','js'],
+['Roblox','Online platform for games and creation','Roblox is an online platform where people can play experiences and create their own using Roblox Studio. Its scripting language is Luau, a language derived from Lua.','roblox studio'],
+['Aviation','Science and practice of flight','Aviation is the operation and development of aircraft. It includes aircraft design, piloting, air traffic control, airports, maintenance and airline operations.',''],
+['Airplane','Powered aircraft with fixed wings','An airplane is a powered aircraft with fixed wings. Its wings generate lift as air flows around them, while engines provide thrust to move it through the air.','aeroplane|aircraft'],
+['Yangtze','Longest river in Asia','The Yangtze is the longest river in Asia and the third-longest in the world, about 6,300 km long. It flows entirely within China from the Tibetan Plateau to the East China Sea near Shanghai. It is a major transport route and supports the Three Gorges Dam.','yangtze river|chang jiang'],
+['Mississippi River','Major river of North America','The Mississippi River is the second-longest river in North America, about 3,766 km long, flowing from Minnesota to the Gulf of Mexico. Together with the Missouri it forms one of the world\'s longest river systems. It has long been vital for transport, agriculture and trade in the United States.','mississippi'],
+['Congo River','Deep river in Africa','The Congo River in Central Africa is about 4,700 km long and is the deepest river in the world in places. It drains a huge rainforest basin and empties into the Atlantic Ocean. It is second only to the Amazon in the volume of water it carries.','congo|zaire river'],
+['Danube','River of Europe','The Danube is the second-longest river in Europe, about 2,850 km long. It rises in Germany and flows through or along ten countries before reaching the Black Sea. It has been an important trade and cultural route for centuries.','danube river'],
+['Volga','Longest river in Europe','The Volga is the longest river in Europe, about 3,530 km long. It flows through western Russia and empties into the Caspian Sea. It has played a central role in Russian history, transport and settlement.','volga river'],
+['Mekong','River of Southeast Asia','The Mekong is a major river in Southeast Asia, roughly 4,350 km long. It rises in the Tibetan Plateau and flows through China, Myanmar, Laos, Thailand, Cambodia and Vietnam to the South China Sea. Its delta is a key rice-growing region.','mekong river'],
+['Niger River','Major river of West Africa','The Niger River is the principal river of West Africa, about 4,180 km long. It rises in Guinea and flows in a great arc through Mali, Niger and Nigeria before reaching the Gulf of Guinea. It supports farming and cities along its course.','niger'],
+['Yellow River','River of northern China','The Yellow River, or Huang He, is the second-longest river in China, about 5,464 km long. It is called the Yellow River because of the large amount of loess sediment it carries. It has been central to Chinese civilisation for thousands of years.','huang he|yellow river'],
+['Indus','River of South Asia','The Indus River is about 3,180 km long and flows from the Tibetan Plateau through India and Pakistan to the Arabian Sea. The Indus Valley Civilisation developed along its banks thousands of years ago.','indus river'],
+['Marie Curie','Physicist and chemist, 1867 to 1934','Marie Curie was a Polish-French physicist and chemist who conducted pioneering research on radioactivity. She was the first woman to win a Nobel Prize and the only person to win Nobel Prizes in both Physics and Chemistry. She discovered the elements polonium and radium.','curie|marie sklodowska'],
+['Nikola Tesla','Inventor and engineer, 1856 to 1943','Nikola Tesla was a Serbian-American inventor and engineer best known for his contributions to the design of the modern alternating-current electricity supply system. He also worked on wireless communication, the Tesla coil and many other electrical inventions.','tesla'],
+['Galileo Galilei','Astronomer and physicist, 1564 to 1642','Galileo Galilei was an Italian astronomer, physicist and engineer who improved the telescope and made important observations of the moons of Jupiter, the phases of Venus and sunspots. His support for the heliocentric model of the solar system brought him into conflict with the Church.','galileo'],
+['Charles Darwin','Naturalist, 1809 to 1882','Charles Darwin was an English naturalist who proposed the theory of evolution by natural selection. His 1859 book On the Origin of Species presented evidence that species change over time and that natural selection is a key mechanism.','darwin'],
+['Cleopatra','Last active ruler of the Ptolemaic Kingdom of Egypt','Cleopatra VII was the last active ruler of the Ptolemaic Kingdom of Egypt, reigning from 51 to 30 BC. She was known for her political skill, alliances with Julius Caesar and Mark Antony, and her efforts to preserve Egypt\'s independence under growing Roman power.','cleopatra vii'],
+['Genghis Khan','Founder of the Mongol Empire','Genghis Khan, born Temujin, united the Mongol tribes and founded the Mongol Empire in the early 13th century. Under his leadership the empire expanded across much of Eurasia and became the largest contiguous land empire in history.','chinggis khan|temujin'],
+['Joan of Arc','French military leader and saint','Joan of Arc was a French peasant girl who claimed divine guidance and led French forces to several victories during the Hundred Years\' War. She was captured, tried for heresy and burned at the stake in 1431, and was later canonised as a saint.','jeanne d\'arc'],
+['Michael Phelps','Olympic swimmer','Michael Phelps is an American former competitive swimmer and the most decorated Olympian of all time, with 28 medals including 23 gold. He competed in five Olympic Games from 2000 to 2016 and set numerous world records.','phelps'],
+['Usain Bolt','Sprint runner','Usain Bolt is a Jamaican former sprinter widely regarded as the greatest of all time. He holds the world records in the 100 metres and 200 metres and won eight Olympic gold medals across three Games.','bolt'],
+['Football','Association football or soccer','Association football, commonly called football or soccer, is a team sport played between two teams of eleven players with a spherical ball. It is the world\'s most popular sport, governed internationally by FIFA, and culminates in the FIFA World Cup every four years.','soccer|association football'],
+['Basketball','Team sport with a hoop','Basketball is a team sport in which two teams of five players try to score by shooting a ball through a hoop elevated 10 feet above the ground. It was invented by James Naismith in 1891 and is now played worldwide, including in the Olympic Games and the NBA.','nba'],
+['Cricket','Bat-and-ball team sport','Cricket is a bat-and-ball game played between two teams of eleven players on a field with a 22-yard pitch. It is especially popular in countries of the former British Empire and is governed by the International Cricket Council. Test matches can last up to five days.','cricket sport'],
+['Tennis','Racket sport','Tennis is a racket sport that can be played individually against a single opponent or between two teams of two players each. Players use a strung racket to hit a hollow rubber ball over a net into the opponent\'s court. The four Grand Slam tournaments are the most prestigious events.','tennis sport'],
+['Olympic Games','International multi-sport event','The Olympic Games are the world\'s leading international multi-sport event, featuring summer and winter competitions. The modern Olympics were revived in 1896 in Athens, inspired by the ancient Greek games. Athletes from around the world compete under the Olympic rings symbol.','olympics|the olympics'],
+['Eiffel Tower','Iron lattice tower in Paris','The Eiffel Tower is a wrought-iron lattice tower on the Champ de Mars in Paris, France. Designed by Gustave Eiffel\'s company and completed in 1889 for the World\'s Fair, it stands about 330 metres tall and is one of the most recognisable structures in the world.','tour eiffel'],
+['Statue of Liberty','Colossal neoclassical sculpture in New York','The Statue of Liberty is a colossal neoclassical sculpture on Liberty Island in New York Harbor. A gift from the people of France to the United States, it was dedicated in 1886 and has become a global symbol of freedom and democracy.','liberty statue'],
+['Colosseum','Ancient amphitheatre in Rome','The Colosseum is an oval amphitheatre in the centre of Rome, Italy. Construction began under Emperor Vespasian around AD 72 and it was completed in AD 80 under Titus. It is the largest ancient amphitheatre ever built and could hold tens of thousands of spectators.','roman colosseum|coliseum'],
+['Great Pyramid of Giza','Ancient Egyptian pyramid','The Great Pyramid of Giza is the largest of the three pyramids on the Giza plateau near Cairo, Egypt. Built as a tomb for the pharaoh Khufu around 2560 BC, it was the tallest man-made structure in the world for nearly 4,000 years and is the only remaining Wonder of the Ancient World.','pyramid of khufu|giza pyramid'],
+['Big Ben','Clock tower in London','Big Ben is the nickname for the Great Bell of the clock at the north end of the Palace of Westminster in London, and is often extended to refer to the clock and the clock tower itself. The tower was completed in 1859 and is one of London\'s most famous landmarks.','elizabeth tower'],
+['Sydney Opera House','Performing arts centre in Sydney','The Sydney Opera House is a multi-venue performing arts centre in Sydney, Australia. Designed by Danish architect Jørn Utzon and opened in 1973, its distinctive shell-like roof structures make it one of the most recognisable buildings of the 20th century and a UNESCO World Heritage Site.','opera house sydney'],
+['Burj Khalifa','Tallest building in the world','The Burj Khalifa is a skyscraper in Dubai, United Arab Emirates, and the tallest building in the world at 828 metres. Completed in 2010, it contains residences, offices, hotels and observation decks, and has become a symbol of modern Dubai.','burj'],
+['Christ the Redeemer','Statue in Rio de Janeiro','Christ the Redeemer is an Art Deco statue of Jesus Christ in Rio de Janeiro, Brazil. Completed in 1931 and standing 30 metres tall on the peak of Corcovado mountain, it is one of the New Seven Wonders of the World and a symbol of the city.','cristo redentor'],
+['Leaning Tower of Pisa','Freestanding bell tower in Italy','The Leaning Tower of Pisa is the freestanding bell tower of the cathedral of the Italian city of Pisa. Construction began in 1173 and the tower began to lean during building because of soft ground. It has been stabilised and remains a famous tourist attraction.','tower of pisa'],
+['Parthenon','Ancient temple in Athens','The Parthenon is a former temple on the Athenian Acropolis in Greece, dedicated to the goddess Athena. Built in the 5th century BC, it is regarded as the most important surviving building of Classical Greece and a symbol of ancient Greek civilisation and democracy.','acropolis parthenon'],
+['Hagia Sophia','Historic mosque and former cathedral in Istanbul','Hagia Sophia is a historic mosque and former Greek Orthodox cathedral in Istanbul, Turkey. Built in 537 under Emperor Justinian I, it was the world\'s largest cathedral for nearly a thousand years and is renowned for its massive dome and Byzantine architecture.','ayasofya'],
+['Golden Gate Bridge','Suspension bridge in San Francisco','The Golden Gate Bridge is a suspension bridge spanning the Golden Gate strait in San Francisco, California. Opened in 1937, it was the longest and tallest suspension bridge in the world at the time and remains an iconic symbol of the city with its distinctive International Orange colour.','golden gate']
+];
+const KBN = KB.map(e => ({ e, keys: [norm(e[0])].concat(e[3] ? e[3].split('|').map(norm) : []) }));
+function kbFind(topic) {
+  const t = norm(topic);
+  if (t.length < 2) return null;
+  let best = null, bd = 99;
+  for (const k of KBN) for (const key of k.keys) {
+    let d = lev(t, key);
+    const thr = key.length <= 4 ? 1 : key.length <= 7 ? 2 : Math.ceil(key.length * 0.3);
+    if (key.length >= 5 && t.includes(key) && d > 1) d = 1;
+    if (d <= thr && d < bd) { bd = d; best = k.e; }
+  }
+  return best;
+}
+function kbResult(e, topic, steps) {
+  if (norm(e[0]) !== norm(topic)) steps.push('Closest match: ' + e[0]);
+  steps.push('Used the built-in offline library');
+  return { title: e[0], desc: e[1], sents: sentences(e[2]), url: null, source: 'offline', steps };
+}
+
+// Conversation memory for genath.ai 5.2
+let lastTopic = '';
+
+async function checkOnline() {
+  if (!navigator.onLine) return false;
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 2500);
+    await fetch('https://www.wikipedia.org/favicon.ico', { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+    clearTimeout(t);
+    return true;
+  } catch (e) {
+    return navigator.onLine;
+  }
+}
+
+function looksLikeFollowUp(topic) {
+  const t = topic.toLowerCase().trim();
+  if (t.length < 3) return true;
+  if (/^(who|what|when|where|why|how|which)\b/.test(t) && t.split(/\s+/).length <= 6) return true;
+  if (/\b(it|this|that|them|they|he|she|his|her|their)\b/.test(t) && t.split(/\s+/).length <= 7) return true;
+  if (/^(who started|who discovered|who invented|who created|who made|when was|where is|what is|tell me more|more about|and who|and when)\b/.test(t)) return true;
+  return false;
+}
+
+function resolveTopic(raw) {
+  let topic = cleanTopic(raw);
+  if (!topic || topic.length < 2) return topic;
+  if (lastTopic && looksLikeFollowUp(topic)) {
+    if (!norm(topic).includes(norm(lastTopic)) && !norm(lastTopic).includes(norm(topic))) {
+      if (/^(who|what|when|where)\b/.test(topic.toLowerCase())) {
+        topic = topic + ' ' + lastTopic;
+      } else {
+        topic = lastTopic + ' ' + topic;
+      }
+    }
+  }
+  return topic.trim();
+}
+
+async function wikiSearch(topic) {
+  const searchUrl = 'https://en.wikipedia.org/w/api.php?action=opensearch&search=' +
+    encodeURIComponent(topic) + '&limit=3&namespace=0&format=json&origin=*';
+  const sRes = await fetch(searchUrl);
+  if (!sRes.ok) throw new Error('search');
+  const sData = await sRes.json();
+  const titles = sData[1] || [];
+  if (!titles.length) throw new Error('search');
+
+  const bestTitle = titles[0];
+  const summaryUrl = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(bestTitle.replace(/ /g, '_'));
+  const res = await fetch(summaryUrl, { headers: { 'Accept': 'application/json' } });
+  if (!res.ok) throw new Error('wiki');
+  const data = await res.json();
+  if (data.type === 'disambiguation' || !data.extract) {
+    if (titles[1]) {
+      const res2 = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(titles[1].replace(/ /g, '_')), { headers: { 'Accept': 'application/json' } });
+      if (res2.ok) {
+        const data2 = await res2.json();
+        if (data2.extract && data2.type !== 'disambiguation') {
+          return formatWiki(data2, topic);
+        }
+      }
+    }
+    throw new Error('wiki');
+  }
+  return formatWiki(data, topic);
+}
+
+function formatWiki(data, originalTopic) {
+  const extract = (data.extract || '').trim();
+  const sents = sentences(extract).slice(0, 5);
+  return {
+    title: data.title || originalTopic,
+    desc: data.description || '',
+    sents,
+    url: data.content_urls && data.content_urls.desktop ? data.content_urls.desktop.page : null,
+    source: 'wikipedia'
+  };
+}
+
+function extraLinks(topic) {
+  const q = encodeURIComponent(topic);
+  return [
+    { name: 'Wikipedia', href: 'https://en.wikipedia.org/wiki/Special:Search?search=' + q },
+    { name: 'Britannica', href: 'https://www.britannica.com/search?query=' + q },
+    { name: 'NASA', href: 'https://www.nasa.gov/?search=' + q },
+    { name: 'Kiddle', href: 'https://www.kiddle.co/s.php?q=' + q },
+    { name: 'National Geographic', href: 'https://www.nationalgeographic.com/search?q=' + q }
+  ];
+}
+
+async function research(raw) {
+  const steps = [];
+  let topic = resolveTopic(raw);
+  if (!topic || topic.length < 2) return { err: 'Tell me a topic, for example "cell theory" or "amazon river".' };
+
+  steps.push('Topic read as "' + topic + '"' + (lastTopic && topic !== cleanTopic(raw) ? ' (using previous topic for context)' : ''));
+
+  const wantOnline = true;
+  const forceOffline = false;
+
+  const kb = kbFind(topic) || kbFind(cleanTopic(raw));
+  if (kb && forceOffline) {
+    lastTopic = kb[0];
+    return kbResult(kb, topic, steps);
+  }
+
+  if (wantOnline && !forceOffline) {
+    const online = await checkOnline();
+    if (online) {
+      steps.push('Online — searching Wikipedia');
+      try {
+        const wiki = await wikiSearch(topic);
+        steps.push('Found: ' + wiki.title);
+        wiki.steps = steps;
+        wiki.links = extraLinks(wiki.title);
+        lastTopic = wiki.title;
+        if (kb) steps.push('Also available offline');
+        return wiki;
+      } catch (e) {
+        steps.push('Wikipedia search did not return a clear page');
+      }
+    } else {
+      steps.push('No network connection detected');
+    }
+  }
+
+  if (kb) {
+    lastTopic = kb[0];
+    return kbResult(kb, topic, steps);
+  }
+
+  const offlineHint = forceOffline || !navigator.onLine
+    ? ' You appear to be offline or in Offline research mode.'
+    : '';
+  return {
+    err: 'I couldn\'t find a clear answer for that.' + offlineHint + ' Try rephrasing, checking the spelling, or asking a fuller question (e.g. "who proposed the cell theory").',
+    steps
+  };
+}
+
+function decorate(res) {
+  const all = res.title + ' ' + (res.desc || '') + ' ' + (res.sents || []).join(' ');
+  const top = emojisIn(all, 1)[0];
+  const head = top ? top.e : '📖';
+  const used = new Set([head]);
+  const sents = (res.sents || []).map(sn => { const h = emojisIn(sn, 6).find(x => !used.has(x.e)); if (h) used.add(h.e); return h ? sn + ' ' + h.e : sn; });
+  return { title: head + ' ' + res.title, sents };
+}
+
+/* ==========================================================================
+   POINTER 1.0 — 100% Local Conversational AI Engine
+   Zero external APIs, zero network calls. Natural AI persona, rich markdown-like
+   formatting, 1-click code copy blocks, full message copy, intent detection,
+   context memory, mini-games, creative writing, advice, and tech help.
+   ========================================================================== */
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+const ptrState = {
+  userName: null,
+  game: null, // null | 'guess' | 'trivia'
+  secret: 0,
+  tries: 0,
+  triviaIdx: -1,
+  triviaScore: 0,
+  triviaTotal: 0,
+  rpsWins: 0,
+  rpsLosses: 0,
+  lastJokeIdx: -1,
+  lastFactIdx: -1,
+  lastRiddle: null,
+  lastContext: null // tracks recent topic/intent for follow-ups like "more", "explain simpler", "give an example"
+};
+
+const PTR_JOKES = [
+  ["Why do programmers prefer dark mode?", "Because light attracts bugs. 🐛"],
+  ["I told my computer I needed a break…", "Now it won’t stop sending me KitKat ads. 🍫"],
+  ["Why was 6 afraid of 7?", "Because **7 8 9**. Classic, undefeated, mathematically questionable."],
+  ["How many programmers does it take to change a light bulb?", "None — that’s a hardware problem. 💡"],
+  ["Why did the scarecrow win an award?", "He was outstanding in his field. 🌾"],
+  ["What do you call fake spaghetti?", "An **impasta**. 🍝"],
+  ["Why don't skeletons fight each other?", "They don't have the guts. 💀"],
+  ["What’s a computer’s favorite snack?", "Microchips. Preferably with salsa. 🌮"],
+  ["Why did the math book look so sad?", "Too many problems. (Good thing Tota can handle the numbers too.)"],
+  ["I tried to catch fog yesterday.", "I mist. 🌫️"]
+];
+
+const PTR_FACTS = [
+  "Octopuses have **three hearts, nine brains, and blue blood**. Basically alien royalty living in our oceans. 🐙",
+  "Bananas are technically berries, while strawberries are not. Botany refuses to play by normal rules. 🍌",
+  "A day on Venus is longer than a year on Venus — it takes **243 Earth days** to spin once, and **225** to orbit the Sun. 🪐",
+  "Honey never spoils. Archaeologists have found 3,000-year-old jars of honey in Egyptian tombs that are still edible. 🍯",
+  "Wombats are the only known animals that produce **cube-shaped poop**. Nature really went for geometric efficiency. 🧊",
+  "Sharks existed on Earth before trees — by roughly **50 million years**. 🦈",
+  "Oxford University is older than the Aztec Empire. Let that sink in for a second. 🏛️",
+  "Your brain generates enough electricity when awake to power a small LED light bulb. ⚡"
+];
+
+const PTR_RIDDLES = [
+  { q: "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?", a: ["echo", "an echo"], hint: "Shout into a canyon and you'll meet me." },
+  { q: "The more of me you take, the more you leave behind. What am I?", a: ["footsteps", "steps", "footprints"], hint: "Look down while you're walking." },
+  { q: "I have keys, but no locks. I have space, but no room. You can enter, but can't go outside. What am I?", a: ["keyboard", "a keyboard"], hint: "You're probably tapping on me right now!" },
+  { q: "What gets wetter the more it dries?", a: ["towel", "a towel"], hint: "Check the bathroom rack." },
+  { q: "I’m tall when I’m young, and I’m short when I’m old. What am I?", a: ["candle", "a candle"], hint: "Light a match and watch me shrink." }
+];
+
+const PTR_TRIVIA = [
+  { q: "Which planet has the most moons in our Solar System?", opts: ["A) Jupiter", "B) Saturn", "C) Uranus"], ans: ["b", "saturn"], info: "Saturn leads the pack with over 140 confirmed moons!" },
+  { q: "What is the only mammal capable of true sustained flight?", opts: ["A) Flying squirrel", "B) Sugar glider", "C) Bat"], ans: ["c", "bat", "bats"], info: "Bats are the only mammals that truly fly rather than glide." },
+  { q: "Which programming language was created in just 10 days in 1995?", opts: ["A) Python", "B) JavaScript", "C) Ruby"], ans: ["b", "javascript", "js"], info: "Brendan Eich built the first version of JavaScript in 10 days!" },
+  { q: "What is the hardest natural substance on Earth?", opts: ["A) Diamond", "B) Quartz", "C) Titanium"], ans: ["a", "diamond"], info: "Diamond tops the Mohs hardness scale at a perfect 10." },
+  { q: "How many bones does an adult human have?", opts: ["A) 186", "B) 206", "C) 246"], ans: ["b", "206"], info: "Babies are born with around 270, which fuse down to 206!" },
+  { q: "Which animal's fingerprint is almost indistinguishable from a human's?", opts: ["A) Chimpanzee", "B) Koala", "C) Raccoon"], ans: ["b", "koala"], info: "Koalas evolved ridges on their fingers independently for gripping eucalyptus!" }
+];
+
+const PTR_8BALL = [
+  "🎱 **Without a doubt** — send it.",
+  "🎱 **Signs point to yes.** Go for it!",
+  "🎱 **100% yes**, and honestly you already knew that.",
+  "🎱 **Outlook good.** Just don't overthink it.",
+  "🎱 **Ask again after a snack.**",
+  "🎱 **Hazy right now** — flip a coin and notice which side you secretly hope wins.",
+  "🎱 **My sources say no.** Abort mission.",
+  "🎱 **Very doubtful**, chief."
+];
+
+const PTR_CODE_SNIPPETS = {
+  html: {
+    lang: 'html',
+    title: 'Clean Responsive HTML5 Starter',
+    intro: "Here’s a clean, modern HTML5 boilerplate with responsive meta tags and a sleek dark-ready card layout:",
+    code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Page</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #0f172a; color: #f8fafc; }
+    .card { background: #1e293b; padding: 2rem; border-radius: 1rem; max-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+    button { background: #38bdf8; color: #0f172a; border: 0; padding: .65rem 1.2rem; border-radius: .5rem; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hello, World!</h1>
+    <p>Built cleanly and running fast.</p>
+    <button onclick="alert('It works!')">Click Me</button>
+  </div>
+</body>
+</html>`,
+    followups: ["Give me Python code", "Write a JS fetch example", "Explain how CSS Grid works"]
+  },
+  python: {
+    lang: 'python',
+    title: 'Python Quick Script & CLI Helper',
+    intro: "Here’s a clean Python snippet with functions, list comprehensions, and safe file handling:",
+    code: `def analyze_scores(scores: list[int]) -> dict:
+    if not scores:
+        return {"count": 0, "average": 0, "highest": None}
+    return {
+        "count": len(scores),
+        "average": round(sum(scores) / len(scores), 2),
+        "highest": max(scores),
+        "passed": [s for s in scores if s >= 60]
+    }
+
+if __name__ == "__main__":
+    sample = [92, 78, 54, 88, 95, 61]
+    print(analyze_scores(sample))`,
+    followups: ["Give me JavaScript code", "Give me HTML starter code", "Tell me a programming joke"]
+  },
+  javascript: {
+    lang: 'javascript',
+    title: 'Modern JavaScript Utility & Debounce',
+    intro: "Here’s a handy modern JS snippet with a clean debounce helper and array grouping:",
+    code: `// Debounce: wait until user stops typing before running fn
+function debounce(fn, delay = 300) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+// Example usage
+const onSearch = debounce((query) => {
+  console.log("Searching locally for:", query);
+}, 250);
+
+onSearch("pointer 1.0");`,
+    followups: ["Give me Python code", "Give me CSS flexbox snippet", "Explain async/await simply"]
+  },
+  css: {
+    lang: 'css',
+    title: 'Modern CSS Centering & Responsive Grid',
+    intro: "Two of the most useful CSS patterns you’ll ever copy-paste:",
+    code: `/* 1. Perfect centering in 2 lines */
+.center-box {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+
+/* 2. Auto-responsive card grid (no media queries needed!) */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}`,
+    followups: ["Give me HTML starter code", "Give me JavaScript code", "Help me brainstorm app ideas"]
+  }
+};
+
+// Render mini-markdown + interactive code copy blocks safely
+function renderPointerRich(mdText) {
+  const codeBlocks = [];
+  // Extract ```lang ... ``` blocks first
+  let text = mdText.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = codeBlocks.length;
+    codeBlocks.push({ lang: lang || 'code', code: code.replace(/\n$/, '') });
+    return `@@CODEBLOCK_${idx}@@`;
+  });
+
+  // Escape HTML on remaining text
+  text = esc(text);
+
+  // Inline code `...`
+  text = text.replace(/`([^`\n]+)`/g, '<code class="inl">$1</code>');
+  // Bold **...**
+  text = text.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+
+  // Split into blocks by double newline
+  const blocks = text.split(/\n{2,}/);
+  const htmlParts = blocks.map(blk => {
+    blk = blk.trim();
+    if (!blk) return '';
+    if (/^@@CODEBLOCK_\d+@@$/.test(blk)) return blk;
+
+    // Heading ###
+    if (blk.startsWith('### ')) {
+      return '<h4>' + blk.slice(4) + '</h4>';
+    }
+    // Callout >
+    if (blk.startsWith('&gt; ')) {
+      return '<div class="ai-callout">' + blk.slice(5).replace(/\n/g, '<br>') + '</div>';
+    }
+    // Bullet list
+    const lines = blk.split('\n');
+    if (lines.every(l => /^[-*•]\s+/.test(l.trim()))) {
+      return '<ul>' + lines.map(l => '<li>' + l.trim().replace(/^[-*•]\s+/, '') + '</li>').join('') + '</ul>';
+    }
+    // Numbered list
+    if (lines.every(l => /^\d+\.\s+/.test(l.trim()))) {
+      return '<ol>' + lines.map(l => '<li>' + l.trim().replace(/^\d+\.\s+/, '') + '</li>').join('') + '</ol>';
+    }
+    return '<p>' + blk.replace(/\n/g, '<br>') + '</p>';
+  });
+
+  let finalHtml = htmlParts.join('');
+  finalHtml = finalHtml.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idxStr) => {
+    const cb = codeBlocks[Number(idxStr)];
+    return `<div class="code-wrap">
+      <div class="code-head"><span>${esc(cb.lang)}</span><button type="button" class="code-copy" data-copy-code>Copy code</button></div>
+      <pre><code>${esc(cb.code)}</code></pre>
+    </div>`;
+  });
+
+  return finalHtml;
+}
+
+function startTriviaQuestion(steps) {
+  let idx;
+  do { idx = Math.floor(Math.random() * PTR_TRIVIA.length); } while (idx === ptrState.triviaIdx && PTR_TRIVIA.length > 1);
+  ptrState.triviaIdx = idx;
+  ptrState.game = 'trivia';
+  const item = PTR_TRIVIA[idx];
+  steps.push('Started local trivia question #' + (idx + 1));
+  return {
+    md: `### 🧠 Trivia Time! (Score: ${ptrState.triviaScore}/${ptrState.triviaTotal})\n\n**${item.q}**\n\n- ${item.opts[0]}\n- ${item.opts[1]}\n- ${item.opts[2]}\n\nReply with **A**, **B**, **C**, or the answer (or say \`stop\` to exit).`,
+    followups: ["A", "B", "C", "Stop game"],
+    steps
+  };
+}
+
+function pointerRespond(raw) {
+  const steps = ['genath.ai 5.2 local + network-aware AI engine'];
+  const text = raw.trim();
+  const low = text.toLowerCase().replace(/[!?.,]+$/g, '').trim();
+  const who = ptrState.userName || (currentUser !== 'guest' ? currentUser : null);
+  const hiName = who ? `, **${who}**` : '';
+
+  // Allow quitting active games anytime
+  if (ptrState.game && /^(quit|stop|exit|cancel|nevermind|end game|stop game)$/.test(low)) {
+    const ended = ptrState.game;
+    ptrState.game = null;
+    ptrState.lastRiddle = null;
+    steps.push('Exited active mini-game (' + ended + ')');
+    return {
+      md: `Game wrapped up! 🎮 Back to normal chat.\n\nWhat do you want to do next — grab some code, brainstorm ideas, play something else, or hear a weird fact?`,
+      followups: ["Give me Python code", "Tell me a weird fact", "Give me a riddle", "Motivate me"],
+      steps
+    };
+  }
+
+  // 1. Active game: Guess the Number
+  if (ptrState.game === 'guess') {
+    const m = low.match(/-?\d+/);
+    if (!m) {
+      steps.push('Waiting for numeric guess in Guess the Number');
+      return {
+        md: `Drop a number between **1 and 100**! 🎯\n\nYou’re on try **#${ptrState.tries + 1}**. Type any number, or say \`stop\` to exit.`,
+        followups: ["50", "25", "75", "Stop game"],
+        steps
+      };
+    }
+    const g = parseInt(m[0], 10);
+    ptrState.tries++;
+    steps.push('Checked guess ' + g + ' against secret number');
+    if (g === ptrState.secret) {
+      const tries = ptrState.tries;
+      ptrState.game = null;
+      const rating = tries <= 4 ? 'Psychic level! 🔮' : tries <= 7 ? 'Sharp shooting! 🎯' : 'Got there in the end! 🏆';
+      return {
+        md: `### 🎉 BOOM! It was **${ptrState.secret}**!\n\nYou nailed it in **${tries} ${tries === 1 ? 'try' : 'tries'}**. ${rating}`,
+        followups: ["Play guess the number", "Start trivia", "Tell me a joke"],
+        steps
+      };
+    }
+    const diff = Math.abs(g - ptrState.secret);
+    const heat = diff <= 3 ? '🔥 **Scorching hot!** ' : diff <= 10 ? '♨️ **Very warm!** ' : diff >= 35 ? '🧊 **Way off!** ' : '';
+    const dir = g < ptrState.secret ? 'Go **HIGHER** ⬆️' : 'Go **LOWER** ⬇️';
+    const mid = g < ptrState.secret ? Math.min(100, g + Math.max(1, Math.floor(diff / 2))) : Math.max(1, g - Math.max(1, Math.floor(diff / 2)));
+    return {
+      md: `${heat}${dir}\n\n**${g}** isn’t it (Attempt #${ptrState.tries}). Take another shot!`,
+      followups: [String(mid), "Stop game"],
+      steps
+    };
+  }
+
+  // 2. Active game: Trivia
+  if (ptrState.game === 'trivia' && ptrState.triviaIdx >= 0) {
+    const item = PTR_TRIVIA[ptrState.triviaIdx];
+    ptrState.triviaTotal++;
+    const right = item.ans.some(a => low === a || (a.length > 1 && low.includes(a)));
+    if (right) ptrState.triviaScore++;
+    ptrState.game = null;
+    steps.push('Evaluated trivia answer locally');
+    return {
+      md: `### ${right ? '✅ Spot on' + hiName + '!' : '❌ Not quite!'}\n\n${item.info}\n\n**Score:** ${ptrState.triviaScore}/${ptrState.triviaTotal}`,
+      followups: ["Next trivia question", "Play guess the number", "Tell me a joke"],
+      steps
+    };
+  }
+
+  // 3. Active riddle
+  if (ptrState.lastRiddle) {
+    const r = ptrState.lastRiddle;
+    if (/hint|clue|help/.test(low)) {
+      steps.push('Provided riddle hint');
+      return {
+        md: `💡 **Hint:** ${r.hint}\n\nTake a guess, or say \`give up\` for the answer!`,
+        followups: ["Give up", "Stop game"],
+        steps
+      };
+    }
+    if (/give up|idk|don't know|dont know|answer|tell me/.test(low)) {
+      ptrState.lastRiddle = null;
+      steps.push('Revealed riddle answer');
+      return {
+        md: `The answer was: **${r.a[0].toUpperCase()}**! 🎭`,
+        followups: ["Another riddle", "Start trivia", "Tell me a joke"],
+        steps
+      };
+    }
+    const solved = r.a.some(ans => low.includes(ans));
+    ptrState.lastRiddle = null;
+    steps.push('Checked riddle guess');
+    return {
+      md: solved
+        ? `🎉 **Nailed it!** It’s **${r.a[0]}**! Your brain is sharp today.`
+        : `Ooh, good try, but the answer was **${r.a[0]}**!`,
+      followups: ["Another riddle", "Tell me a weird fact", "Play guess the number"],
+      steps
+    };
+  }
+
+  // 4. Name learning ("my name is X" / "call me X")
+  const nameMatch = text.match(/\b(?:my name is|call me|i am|i'm)\s+([a-zA-Z][a-zA-Z0-9 _-]{0,22})$/i);
+  if (nameMatch && !/^(bored|tired|sad|happy|hungry|confused|coding|working|stuck|good|great|okay|ok|fine)$/i.test(nameMatch[1].trim())) {
+    ptrState.userName = nameMatch[1].trim();
+    steps.push('Saved user name in local session memory: ' + ptrState.userName);
+    return {
+      md: `Nice to meet you, **${ptrState.userName}**! 🙌 I’ll remember that.\n\nWhat are we getting into today — code, brainstorming, trivia, or just hanging out?`,
+      followups: ["What can you do?", "Give me HTML starter code", "Play guess the number"],
+      steps
+    };
+  }
+
+  // 5. Greetings & casual check-ins
+  if (/^(hi|hello|hey|yo|sup|hiya|howdy|good morning|good afternoon|good evening|wassup|what's up|whats up|how are you|how r u|how's it going|hows it going)\b/.test(low)) {
+    steps.push('Detected greeting / check-in');
+    const openers = [
+      `Hey${hiName}! 👋 Doing awesome — running 100% locally in your browser with zero cloud lag.`,
+      `Yo${hiName}! ⚡ All systems warm and ready. What’s on your mind?`,
+      `Hey there${hiName}! 😊 Good to see you. Want to write some code, brainstorm, play a mini-game, or just chat?`
+    ];
+    return {
+      md: `${pick(openers)}\n\nHere are a few things we can jump right into:\n- **Code & Tech:** Ask for HTML, Python, JavaScript, or CSS snippets (complete with **Copy** buttons)\n- **Writing & Ideas:** Emails, bios, brainstorming, pros & cons\n- **Games & Fun:** Guess the Number, Trivia, Rock Paper Scissors, Riddles, Magic 8-Ball`,
+      followups: ["Give me Python code", "Play guess the number", "Start trivia", "Tell me a joke"],
+      steps
+    };
+  }
+
+  // 6. Identity / capabilities ("who are you", "what can you do", "help")
+  if (/\b(who are you|what are you|what can you do|your features|help me|capabilities)\b/.test(low)) {
+    steps.push('Explained genath.ai 5.2 local capabilities');
+    return {
+      md: `I’m **genath.ai 5.2** — your built-in, 100% local AI companion inside \`genath.ai\`. No API keys, no internet required, and zero tracking.\n\n### What I’m great at:\n1. **Coding & Copy Blocks:** Ask for HTML, Python, JS, or CSS templates and copy them in one click.\n2. **Conversational Chat & Advice:** Tell me if you're bored, stressed, stuck on a decision, or need a quick email draft.\n3. **Interactive Mini-Games:** Guess the Number, Trivia Quiz, Rock Paper Scissors, Riddles, Coin Flip, Dice, and Magic 8-Ball.\n4. **Quick Knowledge & Math:** Ask me about topics in the built-in library or throw math expressions at me anytime.\n\n> **Pro tip:** Every reply has a **Copy** button at the bottom, and every code block has its own **Copy code** button!`,
+      followups: ["Give me HTML starter code", "Draft a polite email", "Start trivia", "Tell me a weird fact"],
+      steps
+    };
+  }
+
+  // 7. Code generation requests (with Copy Code blocks!)
+  if (/\b(code|snippet|template|boilerplate|script|html|python|javascript|\bjs\b|css)\b/.test(low) && !/\b(morse|zip|qr)\b/.test(low)) {
+    let pickKey = 'javascript';
+    if (/\bhtml|web ?page|website\b/.test(low)) pickKey = 'html';
+    else if (/\bpython|\bpy\b\b/.test(low)) pickKey = 'python';
+    else if (/\bcss|grid|flexbox|style\b/.test(low)) pickKey = 'css';
+    else if (/\bjavascript|\bjs\b\b/.test(low)) pickKey = 'javascript';
+    const snip = PTR_CODE_SNIPPETS[pickKey];
+    ptrState.lastContext = 'code-' + pickKey;
+    steps.push('Generated local ' + snip.lang + ' code block with copy button');
+    return {
+      md: `### 💻 ${snip.title}\n\n${snip.intro}\n\n\`\`\`${snip.lang}\n${snip.code}\n\`\`\`\n\nHit **Copy code** in the top-right corner of the block whenever you're ready!`,
+      followups: snip.followups,
+      steps
+    };
+  }
+
+  // 8. Writing / Email / Bio / Brainstorming helper
+  if (/\b(email|draft|write me|bio|caption|idea|ideas|brainstorm|apology|excuse|cover letter)\b/.test(low)) {
+    steps.push('Detected writing / brainstorming intent');
+    if (/\b(email|apology|late|sick|leave|message)\b/.test(low)) {
+      return {
+        md: `### ✉️ Quick Clean Email Template\n\nHere’s a polite, natural template you can tweak and send:\n\n\`\`\`text\nSubject: Quick update — [Topic / Date]\n\nHi [Name],\n\nHope you're having a good week! I wanted to give you a quick heads-up regarding [brief reason/update]. \n\n[Add 1–2 sentences with your timeline or next step.]\n\nThanks so much for understanding, and let me know if you have any questions.\n\nBest,\n${who || '[Your Name]'}\n\`\`\``,
+        followups: ["Make it more casual", "Brainstorm project ideas", "Tell me a joke"],
+        steps
+      };
+    }
+    if (/more casual|shorter|simpler/.test(low)) {
+      return {
+        md: `Here’s the short, casual version:\n\n\`\`\`text\nHey [Name]! Quick heads-up — [update]. I'll have everything sorted by [time/day]. Thanks for rolling with it!\n\`\`\``,
+        followups: ["Give me Python code", "Brainstorm app ideas", "Play guess the number"],
+        steps
+      };
+    }
+    return {
+      md: `### 💡 5 Fun Weekend / Coding Project Ideas\n\n1. **Habit Streak Tracker:** A local-storage daily checklist with confetti when you hit 7 days.\n2. **Pomodoro Focus Timer:** 25-minute work sprints with ambient lo-fi synth tones built in Web Audio.\n3. **Markdown Note Pad:** Split-screen live previewer with instant \`.md\` file export.\n4. **Expense Splitter:** Enter a restaurant bill + tip and split it fairly among friends.\n5. **Typing Speed Arena:** Race against a live WPM ghost bar using famous movie quotes.\n\nWant starter HTML/JS code for one of these? Just say the word!`,
+      followups: ["Give me HTML starter code", "Give me JavaScript code", "Ask Magic 8-Ball"],
+      steps
+    };
+  }
+
+  // 9. Games & Interactive Toys
+  if (/\b(guess the number|number game|guessing game|play a game|play game)\b/.test(low)) {
+    ptrState.game = 'guess';
+    ptrState.secret = Math.floor(Math.random() * 100) + 1;
+    ptrState.tries = 0;
+    steps.push('Initialized Guess the Number (1–100)');
+    return {
+      md: `### 🎯 Guess the Number!\n\nI’ve locked in a secret number between **1 and 100**.\n\nTake your first guess! (I’ll tell you if you’re hot, cold, higher, or lower.)`,
+      followups: ["50", "33", "67", "Stop game"],
+      steps
+    };
+  }
+
+  if (/\b(trivia|quiz|next trivia)\b/.test(low)) {
+    return startTriviaQuestion(steps);
+  }
+
+  if (/\b(riddle|another riddle|brain ?teaser)\b/.test(low)) {
+    const r = pick(PTR_RIDDLES);
+    ptrState.lastRiddle = r;
+    steps.push('Selected a local riddle');
+    return {
+      md: `### 🧩 Riddle Me This\n\n> ${r.q}\n\nWhat’s your guess? (Say \`hint\` if you want a nudge!)`,
+      followups: ["Hint", "Give up"],
+      steps
+    };
+  }
+
+  // Rock Paper Scissors
+  const rpsMatch = low.match(/\b(rock|paper|scissors)\b/);
+  if (rpsMatch || /\b(rock paper scissors|rps)\b/.test(low)) {
+    if (!rpsMatch) {
+      steps.push('Prompted Rock Paper Scissors throw');
+      return {
+        md: `### ✊✋✌️ Rock, Paper, Scissors!\n\nPick your move below or type **rock**, **paper**, or **scissors**!`,
+        followups: ["Rock", "Paper", "Scissors"],
+        steps
+      };
+    }
+    const userMove = rpsMatch[1];
+    const moves = ['rock', 'paper', 'scissors'];
+    const icons = { rock: '🪨 Rock', paper: '📄 Paper', scissors: '✂️ Scissors' };
+    const botMove = pick(moves);
+    let outcome;
+    if (userMove === botMove) outcome = "🤝 **It’s a tie!** Great minds think alike.";
+    else if ((userMove === 'rock' && botMove === 'scissors') || (userMove === 'paper' && botMove === 'rock') || (userMove === 'scissors' && botMove === 'paper')) {
+      ptrState.rpsWins++;
+      outcome = "🏆 **You win!** Clean read.";
+    } else {
+      ptrState.rpsLosses++;
+      outcome = "😏 **I got you!** Better luck next throw.";
+    }
+    steps.push(`Played RPS: user=${userMove}, pointer=${botMove}`);
+    return {
+      md: `You threw **${icons[userMove]}** vs. my **${icons[botMove]}**.\n\n${outcome}\n\n**Session Record:** You ${ptrState.rpsWins} — ${ptrState.rpsLosses} Pointer`,
+      followups: ["Rock", "Paper", "Scissors"],
+      steps
+    };
+  }
+
+  // Coin flip & Dice roll
+  if (/\b(flip a coin|coin flip|heads or tails|toss a coin)\b/.test(low)) {
+    const res = Math.random() < 0.5 ? 'HEADS 🪙' : 'TAILS 🦅';
+    steps.push('Flipped local virtual coin');
+    return {
+      md: `Flicked it into the air… it landed on **${res}**!`,
+      followups: ["Flip a coin", "Roll a dice", "Ask Magic 8-Ball"],
+      steps
+    };
+  }
+  if (/\b(roll a die|roll a dice|roll dice|dice roll|d20|d6)\b/.test(low)) {
+    const sides = /d20/.test(low) ? 20 : 6;
+    const roll = Math.floor(Math.random() * sides) + 1;
+    steps.push('Rolled d' + sides);
+    return {
+      md: `🎲 Rolled a **d${sides}** and got **${roll}**!${sides === 20 && roll === 20 ? ' **CRITICAL HIT!** 🔥' : ''}`,
+      followups: ["Roll a dice", "Roll a d20", "Flip a coin"],
+      steps
+    };
+  }
+
+  // Magic 8-ball / Decisions
+  if (/^(should i|will i|am i|is it|magic 8|8 ball|8ball|decide)\b/.test(low)) {
+    steps.push('Consulted local Magic 8-Ball');
+    return {
+      md: `${pick(PTR_8BALL)}`,
+      followups: ["Flip a coin", "Should I take a break?", "Tell me a joke"],
+      steps
+    };
+  }
+
+  // 10. Jokes, Facts, Compliments, Roasts
+  if (/\b(joke|make me laugh|funny|pun)\b/.test(low)) {
+    let idx;
+    do { idx = Math.floor(Math.random() * PTR_JOKES.length); } while (idx === ptrState.lastJokeIdx);
+    ptrState.lastJokeIdx = idx;
+    const [setup, punch] = PTR_JOKES[idx];
+    steps.push('Told local joke #' + (idx + 1));
+    return {
+      md: `😄 **${setup}**\n\n${punch}`,
+      followups: ["Another joke", "Tell me a weird fact", "Give me a riddle"],
+      steps
+    };
+  }
+
+  if (/\b(fact|fun fact|weird fact|random fact|did you know|surprise me)\b/.test(low)) {
+    let idx;
+    do { idx = Math.floor(Math.random() * PTR_FACTS.length); } while (idx === ptrState.lastFactIdx);
+    ptrState.lastFactIdx = idx;
+    steps.push('Shared random local fact #' + (idx + 1));
+    return {
+      md: `🤯 **Random Fact:**\n\n${PTR_FACTS[idx]}`,
+      followups: ["Another fun fact", "Start trivia", "Tell me a joke"],
+      steps
+    };
+  }
+
+  if (/\b(roast me|burn me)\b/.test(low)) {
+    steps.push('Delivered playful roast');
+    return {
+      md: `🔥 You’re chatting with an offline JavaScript file in a browser tab instead of doing whatever you were supposed to be doing. Honestly… iconic behavior, zero notes.`,
+      followups: ["Compliment me", "Tell me a joke", "Play guess the number"],
+      steps
+    };
+  }
+
+  if (/\b(compliment|motivate|hype me|encourage|bored|sad|stressed|tired)\b/.test(low)) {
+    steps.push('Detected mood / encouragement intent');
+    if (/\b(bored)\b/.test(low)) {
+      return {
+        md: `Boredom detected! 🚨 Let’s fix that immediately — pick your fighter:\n- **Guess the Number** (1–100 with hot/cold radar)\n- **Trivia Quiz** (test your random knowledge)\n- **Riddle Challenge** (see if you can solve it without a hint)`,
+        followups: ["Play guess the number", "Start trivia", "Give me a riddle"],
+        steps
+      };
+    }
+    if (/\b(sad|stressed|tired|overwhelmed)\b/.test(low)) {
+      return {
+        md: `Take a slow breath${hiName}. 💙 You don’t have to solve everything in the next five minutes.\n\n> **Small reset checklist:** Drink a glass of water, unclench your jaw, and pick just **one** tiny thing to finish next. You’ve got this.`,
+        followups: ["Tell me a joke", "Compliment me", "Tell me a weird fact"],
+        steps
+      };
+    }
+    return {
+      md: `✨ **${pick(PTR_COMPLIMENTS)}**`,
+      followups: ["Tell me a weird fact", "Start trivia", "Give me Python code"],
+      steps
+    };
+  }
+
+  // 11. Time & Date (100% local clock)
+  if (/\b(what time|current time|what day|today's date|todays date|what is the date)\b/.test(low)) {
+    const now = new Date();
+    const dStr = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const tStr = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    steps.push('Read device local date & time');
+    return {
+      md: `🕒 Right now on your device it’s **${tStr}** on **${dStr}**.`,
+      followups: ["Tell me a weird fact", "Play guess the number"],
+      steps
+    };
+  }
+
+  // 12. Check if user threw a math expression while in Pointer mode
+  const mathCheck = solve(text);
+  if (mathCheck.ok) {
+    steps.push('Solved inline math inside genath.ai 5.2');
+    return {
+      md: `Easy! That works out to **${mathCheck.ok}** 🧮${mathCheck.read ? `\n\n*(Read as \`${mathCheck.read}\`)*` : ''}`,
+      followups: ["Double it (* 2)", "Tell me a weird fact", "Play guess the number"],
+      steps
+    };
+  }
+
+  // 13. Check built-in local KB for conversational explanation (no Wikipedia/API)
+  const topicGuess = cleanTopic(text);
+  const kbHit = kbFind(topicGuess) || kbFind(text);
+  if (kbHit) {
+    steps.push('Found local knowledge entry: ' + kbHit[0]);
+    const sents = sentences(kbHit[2]);
+    const hook = pick([
+      `Oh, **${kbHit[0]}** — great topic! Here’s the quick rundown:`,
+      `Let’s talk **${kbHit[0]}** (${kbHit[1].toLowerCase()}):`,
+      `Here’s the scoop on **${kbHit[0]}**:`
+    ]);
+    const bullets = sents.map(s => `- ${s}`).join('\n');
+    return {
+      md: `${hook}\n\n${bullets}`,
+      followups: ["Tell me a weird fact", "Start trivia", "Ask something else"],
+      steps
+    };
+  }
+
+  // 14. Smart conversational fallback (never sounds like a broken search engine!)
+  steps.push('Generated natural conversational response');
+  const isQuestion = /\?$/.test(text) || /^(what|why|how|when|where|who|can|do|does|is|are)\b/.test(low);
+  if (isQuestion) {
+    return {
+      md: `That’s an interesting question! Since I run **100% locally** on your device with no outside internet APIs, I don’t have live web data on **"${esc(text)}"** — *but* I can still help you think it through, write code, draft text, or play a game.\n\nIf you want an encyclopedia lookup, ask me to explain it, write code for it, or think it through with you!`,
+      followups: ["What can you do?", "Give me Python code", "Tell me a weird fact", "Start trivia"],
+      steps
+    };
+  }
+
+  return {
+    md: `I hear you${hiName}! 💬 Tell me a bit more about what you’re working on — or if you want to switch gears, I’ve got code snippets, jokes, trivia, riddles, and mini-games loaded right here locally.`,
+    followups: ["What can you do?", "Give me HTML starter code", "Play guess the number", "Tell me a joke"],
+    steps
+  };
+}
+
+/* ---------- sessions (localStorage) ---------- */
+let STORE_KEY = 'genath-sessions-v1';
+let ACTIVE_KEY = 'genath-active-v1';
+let sessions = [];
+let activeId = null;
+
+function loadStore() {
+  try {
+    sessions = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+    if (!Array.isArray(sessions)) sessions = [];
+  } catch (e) { sessions = []; }
+  try { activeId = localStorage.getItem(ACTIVE_KEY) || null; } catch (e) { activeId = null; }
+}
+function saveStore() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(sessions.slice(0, 40)));
+    if (activeId) localStorage.setItem(ACTIVE_KEY, activeId);
+  } catch (e) {}
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function makeTitle(q) {
+  const t = (q || '').trim().replace(/\s+/g, ' ');
+  return t.length > 42 ? t.slice(0, 40) + '…' : (t || 'New chat');
+}
+function getActive() { return sessions.find(s => s.id === activeId) || null; }
+
+function ensureSession() {
+  if (getActive()) return getActive();
+  const s = { id: uid(), title: 'New chat', created: Date.now(), updated: Date.now(), messages: [] };
+  sessions.unshift(s);
+  activeId = s.id;
+  saveStore();
+  return s;
+}
+
+function clearFlow() {
+  flow.innerHTML = '';
+  const empty = document.createElement('div');
+  empty.className = 'empty';
+  empty.id = 'empty';
+  empty.innerHTML = '<div class="empty-title">What will you create today?</div>' +
+    '<div class="empty-desc">Chat naturally with <b>genath.ai 5.2</b> — code, explanations, writing, ideas, calculations, games, and advice in one assistant.</div>' +
+    '<div class="chips" id="chips"></div>';
+  flow.appendChild(empty);
+  ['What can you do?', 'Research the latest AI news', 'Build me an HTML landing page', 'Write a Python script', 'Explain quantum computing', 'Brainstorm an app idea'].forEach(t => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = t;
+    b.addEventListener('click', () => run(t));
+    $('chips').appendChild(b);
+  });
+}
+
+function renderSessionList() {
+  const lists = ['sessionList', 'sidebarSessionList'].map(id => $(id)).filter(Boolean);
+  if (!lists.length) return;
+  lists.forEach(list => {
+    list.innerHTML = '';
+    if (!sessions.length) {
+      list.innerHTML = '<p style="color:var(--muted);font-size:12px;margin:8px 2px;line-height:1.45">No sessions yet. Start a conversation to create one.</p>';
+      return;
+    }
+    sessions.forEach(s => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'session-item';
+      btn.setAttribute('aria-current', s.id === activeId ? 'true' : 'false');
+      const when = new Date(s.updated || s.created);
+      const meta = when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+        (s.messages && s.messages.length ? ' · ' + s.messages.length + ' msg' : '');
+      btn.innerHTML = '<span class="stitle">' + esc(s.title || 'Chat') + '</span><span class="smeta">' + esc(meta) + '</span>' +
+        '<span class="sdel" title="Delete chat" role="button">×</span>';
+      btn.addEventListener('click', e => {
+        if (e.target.classList.contains('sdel')) {
+          e.stopPropagation();
+          sessions = sessions.filter(x => x.id !== s.id);
+          if (activeId === s.id) {
+            activeId = sessions[0] ? sessions[0].id : null;
+            if (activeId) loadSession(activeId); else clearFlow();
+          }
+          saveStore(); renderSessionList(); return;
+        }
+        loadSession(s.id); closeSess();
+      });
+      list.appendChild(btn);
+    });
+  });
+}
+function loadSession(id) {
+  const s = sessions.find(x => x.id === id);
+  if (!s) return;
+  activeId = id;
+  lastTopic = '';
+  ptrState.game = null;
+  ptrState.lastRiddle = null;
+  saveStore();
+  flow.innerHTML = '';
+  if (!s.messages || !s.messages.length) {
+    clearFlow();
+    renderSessionList();
+    return;
+  }
+  s.messages.forEach(m => {
+    const n = document.createElement('div');
+    n.className = 'node' + (m.bad ? ' bad' : '');
+    n.innerHTML = '<div class="q-row"><span class="q">' + esc(m.q) + '</span><span class="tag">' + esc(m.tag) + '</span></div><div class="body">' + m.html + '</div>';
+    flow.appendChild(n);
+  });
+  flow.scrollTop = flow.scrollHeight;
+  renderSessionList();
+}
+
+function persistMessage(q, tag, html, bad) {
+  const s = ensureSession();
+  if (!s.messages.length) s.title = makeTitle(q);
+  s.messages.push({ q, tag, html, bad: !!bad });
+  s.updated = Date.now();
+  sessions = [s].concat(sessions.filter(x => x.id !== s.id));
+  saveStore();
+  renderSessionList();
+}
+
+/* ---------- flow UI + Copy handlers ---------- */
+async function copyText(str, btn, doneLabel) {
+  try {
+    await navigator.clipboard.writeText(str);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = str;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = doneLabel || 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.classList.remove('copied');
+    }, 1600);
+  }
+}
+
+flow.addEventListener('click', e => {
+  // Copy code button inside Pointer code blocks
+  const codeBtn = e.target.closest('[data-copy-code]');
+  if (codeBtn) {
+    const pre = codeBtn.closest('.code-wrap')?.querySelector('pre');
+    if (pre) copyText(pre.textContent, codeBtn, 'Copied!');
+    return;
+  }
+  // Copy entire message button
+  const msgBtn = e.target.closest('[data-copy-msg]');
+  if (msgBtn) {
+    const msgEl = msgBtn.closest('.body')?.querySelector('.ai-msg');
+    if (msgEl) copyText(msgEl.innerText.trim(), msgBtn, 'Copied!');
+    return;
+  }
+  // Follow-up suggestion chips
+  const fchip = e.target.closest('[data-followup]');
+  if (fchip) {
+    run(fchip.getAttribute('data-followup'));
+  }
+});
+
+function mkNode(question, tag) {
+  const empty = $('empty');
+  if (empty) empty.remove();
+  const n = document.createElement('div');
+  n.className = 'node';
+  n.innerHTML = '<div class="q-row"><span class="q">' + esc(question) + '</span><span class="tag">' + esc(tag) + '</span></div><div class="body"></div>';
+  flow.appendChild(n);
+  flow.scrollTop = flow.scrollHeight;
+  return n;
+}
+function setBody(n, html, bad, skipSave) {
+  n.classList.toggle('bad', !!bad);
+  n.querySelector('.body').innerHTML = html;
+  flow.scrollTop = flow.scrollHeight;
+  if (skipSave) return;
+  const qEl = n.querySelector('.q');
+  const question = qEl ? qEl.textContent : '';
+  const tagEl = n.querySelector('.tag');
+  const tag = tagEl ? tagEl.textContent : '';
+  persistMessage(question, tag, html, bad);
+}
+const stepsHtml = (read, items, emptyMsg) =>
+  '<div class="steps">' + (read ? '<div class="read">Read as ' + esc(read) + '</div>' : '') +
+  (items.length ? '<ol>' + items.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' : '<div>' + esc(emptyMsg) + '</div>') + '</div>';
+
+function showMath(n, r, emoji) {
+  if (r.err) return setBody(n, '<div class="a">' + esc(r.err) + '</div>', true);
+  setBody(n, '<div class="a">' + esc(r.ok) + '</div>' + (emoji ? '<div class="emo">✅ ' + keycap(r.ok) + '</div>' : '') +
+    stepsHtml(r.read, r.steps, 'It is already a single number, so there is nothing to work out.'));
+}
+function showResearch(n, res, emoji) {
+  if (res.err) return setBody(n, '<div class="a">' + esc(res.err) + '</div>' + stepsHtml(null, res.steps || [], ''), true);
+  const d = emoji ? decorate(res) : { title: res.title, sents: res.sents };
+  let src = '';
+  if (res.source === 'wikipedia' && res.url) {
+    src = '<div class="src">Summary from <a href="' + esc(res.url) + '" target="_blank" rel="noopener noreferrer">Wikipedia</a> · Research across: ';
+    const links = res.links && res.links.length ? res.links : extraLinks(res.title || '');
+    src += links.map(l => '<a href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' + esc(l.name) + '</a>').join(' · ');
+    src += '</div>';
+  } else {
+    src = '<div class="src">Source: built-in library (offline)</div>';
+  }
+  setBody(n, '<div class="rt">' + esc(d.title) + '</div>' + (res.desc ? '<div class="rd">' + esc(res.desc) + '</div>' : '') +
+    '<p class="para">' + esc((d.sents || []).join(' ')) + '</p>' + src +
+    stepsHtml(null, res.steps || [], ''));
+}
+function showPointer(n, res, emoji) {
+  let rich = renderPointerRich(res.md);
+  if (emoji) {
+    const hits = emojisIn(res.md, 4);
+    if (hits.length) rich += '<div class="emo" style="margin-top:8px">' + hits.map(h => h.e).join(' ') + '</div>';
+  }
+  const fChips = (res.followups && res.followups.length)
+    ? '<div class="followup-chips">' + res.followups.map(f => `<button type="button" class="fchip" data-followup="${esc(f)}">${esc(f)}</button>`).join('') + '</div>'
+    : '';
+  const actions = '<div class="ai-actions"><button type="button" class="copy-msg-btn" data-copy-msg>📋 Copy</button></div>';
+  setBody(n, '<div class="ai-msg">' + rich + '</div>' + fChips + actions + stepsHtml(null, res.steps || [], ''), false);
+}
+function showEmoji(n, target) {
+  if (!target) {
+    return setBody(n, '<div class="big-emoji">😀 🔥 ❤️ 🎉 🚀 🐶 🌍 ⭐</div>' + stepsHtml(null, ['No topic given, so here are some popular ones'], ''));
+  }
+  const hits = emojisIn(target, 6);
+  if (!hits.length) return setBody(n, '<div class="a">I do not have an emoji for "' + esc(target) + '" yet. Try dog, fire, pizza or heart.</div>', true);
+  setBody(n, '<div class="big-emoji">' + hits.map(h => h.e).join(' ') + '</div>' + stepsHtml(null, hits.map(h => '"' + h.k + '" is ' + h.e), ''));
+}
+const failMsg = 'Something went wrong while preparing that response. Try again.';
+
+function speedDelay() {
+  if (speed === 'fast') return 100;
+  if (speed === 'slow') return 850;
+  return 300;
+}
+
+// Detect if input is conversational/fun/coding vs pure encyclopedia research
+function isConversationalPrompt(body) {
+  if (ptrState.game || ptrState.lastRiddle) return true;
+  const low = body.toLowerCase().trim();
+  if (/^(hi|hello|hey|yo|sup|hiya|howdy|good morning|good evening|what's up|whats up|how are you)\b/.test(low)) return true;
+  if (/\b(joke|riddle|trivia|quiz|guess the number|game|rock|paper|scissors|flip a coin|roll a die|roll a dice|magic 8|8 ball|roast|compliment|bored|sad|stressed|tired|code|snippet|html|python|javascript|css|email|draft|brainstorm|my name is|call me|who are you|what can you do|should i|what time|what day)\b/.test(low)) return true;
+  return false;
+}
+
+function shouldResearch(text) {
+  const low = text.toLowerCase().trim();
+  if (!low || isConversationalPrompt(low)) return false;
+  if (/\b(code|coding|snippet|html|css|javascript|python|script|function|bug|debug|api|build|create|write|draft|email|brainstorm|game|joke|riddle|trivia|calculate|equation|math)\b/.test(low)) return false;
+  return /\b(research|latest|current|today|news|recent|update|what happened|who is|what is|what are|when did|where is|why does|how does|tell me about|explain)\b/.test(low) || low.split(/\s+/).length >= 3;
+}
+
+async function handle(text) {
+  const emoji = wantsEmoji(text);
+  const look = emojiLookup(text);
+  if (look) return showEmoji(mkNode(text, 'genath.ai 5.2'), look.target);
+  const body = emoji ? stripEmoji(text) : text;
+  const online = navigator.onLine;
+  if (online && shouldResearch(body)) {
+    const n = mkNode(text, 'Online research · genath.ai 5.2');
+    setBody(n, '<div class="research-badge">Researching the web</div><div class="a wait researching">Finding a reliable answer…</div>', false, true);
+    try {
+      const res = await research(body);
+      if (res && !res.err) return showResearch(n, res, emoji);
+      const local = pointerRespond(body);
+      local.md = 'I couldn’t find a clear web result, so I switched to my local knowledge and reasoning.\n\n' + local.md;
+      return showPointer(n, local, emoji);
+    } catch (err) {
+      console.warn('Online research unavailable; using local response.', err);
+      const local = pointerRespond(body);
+      local.md = 'The network lookup was unavailable, so I answered locally.\n\n' + local.md;
+      return showPointer(n, local, emoji);
+    }
+  }
+  const n = mkNode(text, MODELS.pointer.label);
+  setBody(n, '<div class="a wait">genath.ai is thinking…</div>', false, true);
+  try {
+    await new Promise(r => setTimeout(r, speedDelay()));
+    return showPointer(n, pointerRespond(body), emoji);
+  } catch (err) {
+    console.error('genath.ai response error:', err);
+    return setBody(n, '<div class="a">I hit a temporary problem while preparing that response. Try sending it again, or ask me to write it as code.</div>', true);
+  }
+}
+async function refreshNetworkStatus() {
+  const label = $('networkLabel'), pill = $('networkPill'), head = $('networkStatus');
+  if (!label || !pill || !head) return;
+  label.textContent = 'Network: checking…'; head.textContent = 'v5.2 · Checking…'; pill.classList.remove('online','offline');
+  const ok = await checkOnline();
+  label.textContent = ok ? 'Network: ready' : 'Local only';
+  head.textContent = ok ? 'v5.2 · Network ready' : 'v5.2 · Local mode';
+  pill.classList.toggle('online', ok); pill.classList.toggle('offline', !ok);
+}
+window.addEventListener('online', refreshNetworkStatus);
+window.addEventListener('offline', refreshNetworkStatus);
+refreshNetworkStatus();
+
+function run(text) {
+  text = text.trim();
+  if (!text) return;
+  q.value = '';
+  q.focus();
+  ensureSession();
+  handle(text);
+}
+$('go').addEventListener('click', () => run(q.value));
+q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(q.value); } });
+
+// --- Model + speed (toolbar + bottom arrow panel) ---
+function setModel(m) {
+  model = m;
+  if ($('modelLabel')) $('modelLabel').textContent = 'Model: ' + MODELS[m].label;
+  q.placeholder = MODELS[m].ph;
+  document.querySelectorAll('.model-opt').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.model === m));
+  });
+}
+function setSpeed(s) {
+  speed = s;
+  document.querySelectorAll('.speed-btn').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.speed === s));
+  });
+}
+if ($('model')) $('model').setAttribute('aria-pressed', 'true');
+setModel('pointer');
+
+// Bottom arrow model panel
+const arrowBtn = $('arrowBtn');
+const modelPanel = $('modelPanel');
+function closePanel() {
+  modelPanel.classList.remove('open');
+  arrowBtn.setAttribute('aria-expanded', 'false');
+}
+function openPanel() {
+  modelPanel.classList.add('open');
+  arrowBtn.setAttribute('aria-expanded', 'true');
+}
+arrowBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  if (modelPanel.classList.contains('open')) closePanel();
+  else openPanel();
+});
+arrowBtn.addEventListener('mouseenter', () => openPanel());
+modelPanel.addEventListener('mouseleave', () => closePanel());
+document.addEventListener('click', e => {
+  if (!modelPanel.contains(e.target) && e.target !== arrowBtn) closePanel();
+});
+document.querySelectorAll('.model-opt').forEach(b => {
+  b.addEventListener('click', () => {
+    setModel(b.dataset.model);
+    closePanel();
+  });
+});
+document.querySelectorAll('.speed-btn').forEach(b => {
+  b.addEventListener('click', () => setSpeed(b.dataset.speed));
+});
+
+// Tota uses one assistant route; no separate research mode is required.
+
+// one button: Answer only <-> With steps
+const modeBtn = $('mode');
+modeBtn.addEventListener('click', () => {
+  const on = modeBtn.getAttribute('aria-pressed') !== 'true';
+  modeBtn.setAttribute('aria-pressed', String(on));
+  $('modeLabel').textContent = on ? 'With steps' : 'Answer only';
+  q.placeholder = on ? 'Ask genath.ai to show its reasoning steps, write code, or explain…' : 'Ask genath.ai anything — chat, code, create, or explain…';
+  flow.classList.toggle('show-steps', on);
+});
+
+/* sessions UI */
+function closeSess() { $('sessions').hidden = true; q.focus(); }
+$('sessbtn').addEventListener('click', () => { renderSessionList(); $('sessions').hidden = false; });
+$('closeSess').addEventListener('click', closeSess);
+$('sessions').addEventListener('click', e => { if (e.target === $('sessions')) closeSess(); });
+function createNewSession() {
+  const s = { id: uid(), title: 'New chat', created: Date.now(), updated: Date.now(), messages: [] };
+  sessions.unshift(s); activeId = s.id; lastTopic = '';
+  ptrState.game = null; ptrState.lastRiddle = null;
+  saveStore(); clearFlow(); renderSessionList(); q.focus();
+}
+$('newChat').addEventListener('click', createNewSession);
+$('sidebarNewChat').addEventListener('click', createNewSession);
+
+/* ---------- color themes ---------- */
+const KEYS = ['bg','panel','ink','muted','line','accent','accent-ink','tint','err','second'];
+const THEMES = [
+  { id:'classic',  name:'Classic',     dark:false, v:{bg:'#f3f5f4',panel:'#ffffff',ink:'#14231f',muted:'#6b7b76',line:'#d9e0dd','accent':'#0f5c4d','accent-ink':'#ffffff',tint:'#e3efeb',err:'#a8321f',second:'#14231f'} },
+  { id:'redblue',  name:'Red & Blue',  dark:false, v:{bg:'#eef2fb',panel:'#ffffff',ink:'#14203a',muted:'#5d6b8c',line:'#d5def2','accent':'#d62839','accent-ink':'#ffffff',tint:'#e2e9fb',err:'#b3001b',second:'#1f4fd8'} },
+  { id:'redblack', name:'Red & Black', dark:true,  v:{bg:'#0b0b0c',panel:'#151517',ink:'#f2f2f3',muted:'#9a9aa2',line:'#2b2b30','accent':'#ef3b4a','accent-ink':'#ffffff',tint:'#2b1618',err:'#ffa07a',second:'#ffffff'} },
+  { id:'blueblack',name:'Blue & Black',dark:true,  v:{bg:'#07080c',panel:'#11141b',ink:'#eaeef7',muted:'#8b95ad',line:'#232938','accent':'#3b82f6','accent-ink':'#ffffff',tint:'#13203a',err:'#ff9b8a',second:'#8db8ff'} },
+  { id:'blueblue', name:'Blue & Blue', dark:false, v:{bg:'#e8f1ff',panel:'#ffffff',ink:'#0f2447',muted:'#587099',line:'#cddcf3','accent':'#1d6bf0','accent-ink':'#ffffff',tint:'#d8e8ff',err:'#b3261e',second:'#0b3a8a'} }
+];
+function applyTheme(id, save) {
+  const t = THEMES.find(x => x.id === id) || THEMES[0];
+  const root = document.documentElement;
+  KEYS.forEach(k => root.style.removeProperty('--' + k));
+  root.style.colorScheme = '';
+  if (t.id !== 'classic') {
+    KEYS.forEach(k => root.style.setProperty('--' + k, t.v[k]));
+    root.style.colorScheme = t.dark ? 'dark' : 'light';
+  }
+  document.querySelectorAll('.theme').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === t.id)));
+  if (save) { try { localStorage.setItem('genath-theme', t.id); } catch (e) {} }
+}
+THEMES.forEach(t => {
+  const v = t.v, b = document.createElement('button');
+  b.type = 'button'; b.className = 'theme'; b.dataset.id = t.id;
+  b.innerHTML = '<div class="prev" style="--pbg:' + v.bg + ';--ppanel:' + v.panel + ';--pline:' + v.line + ';--pa:' + v.accent + ';--ps:' + v.second + ';--pm:' + v.muted + '">' +
+    '<i class="pd"></i><div class="pn">42</div><div class="pq"></div><div class="pb"><i></i><b></b></div></div><span>' + t.name.replace('&', '&amp;') + '</span>';
+  b.addEventListener('click', () => applyTheme(t.id, true));
+  $('themes').appendChild(b);
+});
+let savedTheme = 'classic';
+try { savedTheme = localStorage.getItem('genath-theme') || 'classic'; } catch (e) {}
+applyTheme(savedTheme, false);
+
+const setPanel = $('settings');
+const closeSet = () => { setPanel.hidden = true; q.focus(); };
+$('setbtn').addEventListener('click', () => { setPanel.hidden = false; });
+$('closeSet').addEventListener('click', closeSet);
+setPanel.addEventListener('click', e => { if (e.target === setPanel) closeSet(); });
+
+const panel = $('panel');
+const closeLog = () => { panel.hidden = true; q.focus(); };
+$('logbtn').addEventListener('click', () => { panel.hidden = false; });
+$('close').addEventListener('click', closeLog);
+panel.addEventListener('click', e => { if (e.target === panel) closeLog(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!panel.hidden) closeLog();
+  if (!setPanel.hidden) closeSet();
+  if (!$('sessions').hidden) closeSess();
+  if (!$('auth').hidden) closeAuth();
+});
+
+/* ---------- Fullscreen ---------- */
+const fsBtn = $('fsBtn');
+function updateFsBtn() {
+  fsBtn.textContent = document.fullscreenElement ? '⛶' : '⛶';
+  fsBtn.title = document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen';
+}
+fsBtn.addEventListener('click', () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  } else {
+    document.exitFullscreen?.().catch(() => {});
+  }
+});
+document.addEventListener('fullscreenchange', updateFsBtn);
+
+/* ---------- Guest / Sign-in (local only) ---------- */
+const USER_KEY = 'genath-users-v1';
+const CURRENT_USER_KEY = 'genath-current-user-v1';
+let currentUser = 'guest';
+
+function loadUsers() {
+  try { return JSON.parse(localStorage.getItem(USER_KEY) || '{}'); } catch (e) { return {}; }
+}
+function saveUsers(u) {
+  try { localStorage.setItem(USER_KEY, JSON.stringify(u)); } catch (e) {}
+}
+function getCurrentUser() {
+  try { return localStorage.getItem(CURRENT_USER_KEY) || 'guest'; } catch (e) { return 'guest'; }
+}
+function setCurrentUser(name) {
+  currentUser = name || 'guest';
+  try { localStorage.setItem(CURRENT_USER_KEY, currentUser); } catch (e) {}
+  $('authbtn').textContent = currentUser === 'guest' ? 'Guest' : currentUser;
+  STORE_KEY = 'genath-sessions-v1-' + currentUser;
+  ACTIVE_KEY = 'genath-active-v1-' + currentUser;
+  loadStore();
+  if (activeId && getActive()) loadSession(activeId);
+  else clearFlow();
+  updateAuthUI();
+}
+
+function updateAuthUI() {
+  const isGuest = currentUser === 'guest';
+  $('authStatus').textContent = isGuest
+    ? 'You are using Guest mode. Chats are saved only on this device.'
+    : 'Signed in as ' + currentUser + '. Your chats are kept separate from Guest.';
+  $('authGuestView').hidden = !isGuest;
+  $('authFormView').hidden = true;
+  $('authSignedView').hidden = isGuest;
+}
+
+function closeAuth() { $('auth').hidden = true; q.focus(); }
+$('authbtn').addEventListener('click', () => {
+  updateAuthUI();
+  $('auth').hidden = false;
+});
+$('closeAuth').addEventListener('click', closeAuth);
+$('auth').addEventListener('click', e => { if (e.target === $('auth')) closeAuth(); });
+
+$('btnSignIn').addEventListener('click', () => {
+  $('authGuestView').hidden = true;
+  $('authFormView').hidden = false;
+  $('authName').value = '';
+  $('authPass').value = '';
+  $('authName').focus();
+});
+$('btnCancelAuth').addEventListener('click', () => {
+  $('authFormView').hidden = true;
+  $('authGuestView').hidden = false;
+});
+$('btnDoSignIn').addEventListener('click', () => {
+  const name = ($('authName').value || '').trim().slice(0, 24);
+  if (!name || name.toLowerCase() === 'guest') {
+    alert('Please enter a name.');
+    return;
+  }
+  const pass = $('authPass').value || '';
+  const users = loadUsers();
+  if (users[name] && users[name].pass && users[name].pass !== pass) {
+    alert('Wrong password for that name.');
+    return;
+  }
+  if (!users[name]) {
+    users[name] = { pass: pass, created: Date.now() };
+    saveUsers(users);
+  }
+  setCurrentUser(name);
+  closeAuth();
+});
+$('btnSignOut').addEventListener('click', () => {
+  setCurrentUser('guest');
+  closeAuth();
+});
+
+// Init user + sessions
+currentUser = getCurrentUser();
+STORE_KEY = 'genath-sessions-v1-' + currentUser;
+ACTIVE_KEY = 'genath-active-v1-' + currentUser;
+$('authbtn').textContent = currentUser === 'guest' ? 'Guest' : currentUser;
+loadStore();
+renderSessionList();
+if (activeId && getActive()) {
+  loadSession(activeId);
+} else {
+  clearFlow();
+}
+</script>
+</body>
+</html>
